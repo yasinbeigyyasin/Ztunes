@@ -1,0 +1,51 @@
+# Utility: give the Android APKs a plain public download URL. Actions artifacts only download
+# through a signed-in session, so this pulls them from the build run (gh, on GitHub's side) and
+# publishes them on the release instead. Runs on a push to this branch; after its first run it is
+# registered and can also be dispatched from the Actions tab.
+name: Attach Android APKs
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "Android build run id to take the APKs from"
+        required: true
+        type: string
+      tag:
+        description: "Release tag to attach them to"
+        required: false
+        default: "v1.0.5"
+        type: string
+  push:
+    branches: ["arena/7bcd3956-ztunes"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.run || '48811736654' }}
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || 'v1.0.5' }}
+    steps:
+      - name: Download the APKs from the Android build run
+        run: |
+          set -euo pipefail
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n Ztunes-android-apks -D apks
+          ls -la apks/
+
+      - name: Create the release if it does not exist yet
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "Ztunes ${TAG#v}" \
+                --notes "Ztunes ${TAG#v}. Android APKs are attached; the macOS, Windows and iPhone builds land here as their workflows finish."
+
+      - name: Upload the APKs
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" apks/*.apk --clobber
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
