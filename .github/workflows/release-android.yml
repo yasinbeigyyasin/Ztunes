@@ -47,10 +47,11 @@ jobs:
     with:
       tag: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
       emulator: false
-      require_signing: true
+      require_signing: false   # TEMP: no keystore secrets in this repo (reverted after the run)
     secrets: inherit
 
   publish:
+    if: false   # TEMP: debug-signed build only; nothing is attached to a release
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 200
