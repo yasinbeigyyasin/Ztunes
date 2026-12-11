@@ -3,24 +3,24 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
-	<key>CFBundleDisplayName</key><string>Spotless</string>
+	<key>CFBundleDisplayName</key><string>Ztunes</string>
 	<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-	<key>CFBundleName</key><string>Spotless</string>
+	<key>CFBundleName</key><string>Ztunes</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key><false/>
 	<key>CFBundleURLTypes</key>
 	<array><dict>
-		<key>CFBundleURLName</key><string>app.spotlessmusic.ios</string>
-		<key>CFBundleURLSchemes</key><array><string>spotless</string><string>encore</string></array>
+		<key>CFBundleURLName</key><string>app.ztunesmusic.ios</string>
+		<key>CFBundleURLSchemes</key><array><string>ztunes</string><string>encore</string></array>
 	</dict></array>
 	<key>LSRequiresIPhoneOS</key><true/>
-	<key>NSCameraUsageDescription</key><string>Spotless uses the camera to scan the code that links your devices.</string>
-	<key>NSLocalNetworkUsageDescription</key><string>Spotless finds your other devices on this Wi-Fi to link them.</string>
-	<key>NSBonjourServices</key><array><string>_spotless-sync._tcp</string></array>
+	<key>NSCameraUsageDescription</key><string>Ztunes uses the camera to scan the code that links your devices.</string>
+	<key>NSLocalNetworkUsageDescription</key><string>Ztunes finds your other devices on this Wi-Fi to link them.</string>
+	<key>NSBonjourServices</key><array><string>_ztunes-sync._tcp</string></array>
 	<key>UIFileSharingEnabled</key><true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key><false/>
 	<key>CFBundleDocumentTypes</key>
@@ -38,9 +38,9 @@
 	<key>UIApplicationSceneManifest</key>
 	<dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
-	<array><string>app.spotlessmusic.ios.downloads.*</string></array>
+	<array><string>app.ztunesmusic.ios.downloads.*</string></array>
 	<key>UIBackgroundModes</key><array><string>audio</string><string>processing</string></array>
-	<key>UILaunchScreen</key><dict><key>UIColorName</key><string>LaunchBackground</string><key>UIImageName</key><string>LaunchMark2</string><key>UIImageRespectsSafeAreaInsets</key><true/></dict>
+	<key>UILaunchScreen</key><dict><key>UIColorName</key><string>LaunchBackground</string><key>UIImageName</key><string>LaunchMark3</string><key>UIImageRespectsSafeAreaInsets</key><true/></dict>
 	<key>UIStatusBarStyle</key><string>UIStatusBarStyleLightContent</string>
 	<key>UIUserInterfaceStyle</key><string>Dark</string>
 	<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>

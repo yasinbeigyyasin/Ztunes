@@ -603,12 +603,12 @@ public protocol EncoreCoreProtocol: AnyObject, Sendable {
     func createPlaylist(name: String?) async throws  -> String
     
     /**
-     * Debug hook (`spotless://debug?audio=kill-proxy`): close both proxy listeners as iOS would.
+     * Debug hook (`ztunes://debug?audio=kill-proxy`): close both proxy listeners as iOS would.
      */
     func debugKillProxies() 
     
     /**
-     * Debug hook (`spotless://debug?audio=kill-proxy-on-load`): kill the audio proxy right after
+     * Debug hook (`ztunes://debug?audio=kill-proxy-on-load`): kill the audio proxy right after
      * the next stream URL is handed to mpv, so the load itself is refused.
      */
     func debugKillProxyOnLoad() 
@@ -963,7 +963,7 @@ open func createPlaylist(name: String?)async throws  -> String  {
 }
     
     /**
-     * Debug hook (`spotless://debug?audio=kill-proxy`): close both proxy listeners as iOS would.
+     * Debug hook (`ztunes://debug?audio=kill-proxy`): close both proxy listeners as iOS would.
      */
 open func debugKillProxies()  {try! rustCall() {
     uniffi_encore_ffi_fn_method_encorecore_debug_kill_proxies(self.uniffiClonePointer(),$0
@@ -972,7 +972,7 @@ open func debugKillProxies()  {try! rustCall() {
 }
     
     /**
-     * Debug hook (`spotless://debug?audio=kill-proxy-on-load`): kill the audio proxy right after
+     * Debug hook (`ztunes://debug?audio=kill-proxy-on-load`): kill the audio proxy right after
      * the next stream URL is handed to mpv, so the load itself is refused.
      */
 open func debugKillProxyOnLoad()  {try! rustCall() {

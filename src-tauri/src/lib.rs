@@ -1,4 +1,4 @@
-//! Spotless's desktop app: a thin Tauri host over `encore_core` (crates/core). The core owns the
+//! Ztunes's desktop app: a thin Tauri host over `encore_core` (crates/core). The core owns the
 //! transport, player, database, queue and every feature; this crate adds the windows, tray, menu,
 //! hotkeys, sign-in webview and the command boundary, and implements the core's `Host` (host.rs).
 
@@ -695,7 +695,7 @@ pub fn run() {
         *LAUNCH_ARGS.lock().unwrap() = std::env::args_os()
             .skip(1)
             .map(|a| a.to_string_lossy().into_owned())
-            // A `spotless://` (or `encore://`) link in argv becomes the https link the page knows
+            // A `ztunes://` (or `encore://`) link in argv becomes the https link the page knows
             // how to open.
             .map(|a| deeplink::to_web_link(&a).filter(|_| deeplink::is_app_link(&a)).unwrap_or(a))
             .collect();
@@ -784,7 +784,7 @@ pub fn run() {
     if single_instance && std::env::var_os("LIMUSIC_MULTI").is_none() {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             tray::show_main(app);
-            // `Spotless <link>` against this instance (#348). argv[0] leads on every platform.
+            // `Ztunes <link>` against this instance (#348). argv[0] leads on every platform.
             if args.len() > 1 {
                 deeplink::route(app, args.into_iter().skip(1));
             }
@@ -824,7 +824,7 @@ pub fn run() {
                 .body(webview::HARNESS_HTML.as_bytes())
                 .expect("static harness response")
         })
-        // `spotless://` / `encore://` links and https links opened with the app (deeplink.rs). On macOS they arrive
+        // `ztunes://` / `encore://` links and https links opened with the app (deeplink.rs). On macOS they arrive
         // as Apple Events (`RunEvent::Opened`), which this plugin turns into `deep-link://new-url`.
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -878,7 +878,7 @@ pub fn run() {
 
             // App data dir for the SQLite file and mpv's on-disk audio cache (`Host::cache_dir`).
             let data_dir = app.path().app_data_dir().unwrap_or_else(|_| std::env::temp_dir());
-            // Encore → Spotless: move the folders kept under the old bundle id before anything
+            // Encore → Ztunes: move the folders kept under the old bundle id before anything
             // (the log, the database, the first webview) opens them (migrate.rs).
             let identifier = app.config().identifier.clone();
             let moved = {
@@ -898,7 +898,7 @@ pub fn run() {
                     use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
                     app.dialog()
                         .message(
-                            "Spotless is Encore's new name. Quit Encore, then open Spotless again: \
+                            "Ztunes is Encore's new name. Quit Encore, then open Ztunes again: \
                              your library, likes, downloads and settings move over.",
                         )
                         .title("Quit Encore first")
@@ -988,7 +988,7 @@ pub fn run() {
 
             {
                 use tauri_plugin_deep_link::DeepLinkExt;
-                // An AppImage has no installer to tell the desktop about spotless:// links (the
+                // An AppImage has no installer to tell the desktop about ztunes:// links (the
                 // .deb/.rpm ship them in their .desktop file): register them at launch, pointing
                 // at this AppImage's path. Windows' NSIS installer writes them to the registry.
                 #[cfg(target_os = "linux")]
@@ -998,9 +998,9 @@ pub fn run() {
                     // ships it; only minimal or server installs don't, and there nothing can open
                     // a link anyway. So skip quietly there instead of erroring on every launch.
                     if !on_path("update-desktop-database") {
-                        tracing::debug!("no update-desktop-database: spotless:// links not registered");
+                        tracing::debug!("no update-desktop-database: ztunes:// links not registered");
                     } else if let Err(e) = app.deep_link().register_all() {
-                        tracing::warn!(error = %e, "could not register the spotless:// link handler");
+                        tracing::warn!(error = %e, "could not register the ztunes:// link handler");
                     }
                 }
                 let h = handle.clone();

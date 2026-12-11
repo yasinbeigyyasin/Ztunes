@@ -1,4 +1,4 @@
-// Spotless audio stream: the equalizer's frequency-response maths for the UI, the same RBJ
+// Ztunes audio stream: the equalizer's frequency-response maths for the UI, the same RBJ
 // Audio EQ Cookbook formulas FFmpeg's lowshelf/equalizer/highshelf filters use (and
 // crates/player/src/dsp.rs), so the curve on screen is the curve the user hears. The magnitude
 // and log-axis helpers follow DSSSP (NumberOneBot/dsssp, MIT) `math.ts` / `scale.ts`.

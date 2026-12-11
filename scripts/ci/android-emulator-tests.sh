@@ -31,7 +31,7 @@ echo "::endgroup::"
 shot after-core-test
 kill "$logcat_pid" 2>/dev/null
 # The core's own log (what encore.log holds) and what the test measured.
-grep -E " (SpotlessCore|CorePlaybackTest|TestRunner|AndroidRuntime|DEBUG|libc)\b" "$OUT/logcat-core-test.txt" > "$OUT/core-test-log.txt" || true
+grep -E " (ZtunesCore|CorePlaybackTest|TestRunner|AndroidRuntime|DEBUG|libc)\b" "$OUT/logcat-core-test.txt" > "$OUT/core-test-log.txt" || true
 cp -R android/core/build/reports/androidTests "$OUT/core-test-report" 2>/dev/null || true
 cp -R android/core/build/outputs/androidTest-results "$OUT/core-test-results" 2>/dev/null || true
 if [ $core = 0 ]; then echo "PASS  core instrumented test"; else echo "::error::the core's instrumented test failed (see core-test-log.txt in the artifact)"; fi

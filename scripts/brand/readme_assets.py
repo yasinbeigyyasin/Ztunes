@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "readme"
 FONTS = ROOT / "ios" / "Encore" / "Encore" / "Resources" / "Fonts"
 ICON = ROOT / "src-tauri" / "icons" / "icon.png"
-PINK = (255, 45, 122)
+PINK = (254, 53, 53)
 BG = (11, 11, 13)
 
 
@@ -73,7 +73,7 @@ def hero():
     icon = Image.open(ICON).convert("RGBA").resize((236, 236), Image.LANCZOS)
     title_f, tag_f, sub_f = font("Black", 150), font("SemiBold", 44), font("Medium", 32)
     d = ImageDraw.Draw(img)
-    title = "Spotless"
+    title = "Ztunes"
     tag = "Music, podcasts and audiobooks."
     sub = "Free. No ads. No account."
     tw = d.textbbox((0, 0), title, font=title_f)[2]

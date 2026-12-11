@@ -16,7 +16,7 @@ function Press($w, $name) { foreach ($b in Buttons $w) { if ($b.Current.Name -eq
 
 $p = Start-Process $Exe -PassThru
 $main = $null
-for ($i = 0; $i -lt 40 -and -not $main; $i++) { Start-Sleep 2; $main = Win 'Spotless' }
+for ($i = 0; $i -lt 40 -and -not $main; $i++) { Start-Sleep 2; $main = Win 'Ztunes' }
 if (-not $main) { throw 'main window never appeared' }
 Start-Sleep 8
 for ($i = 0; $i -lt 3; $i++) { Press $main 'Not now' | Out-Null; Start-Sleep 1 }
@@ -25,7 +25,7 @@ Start-Sleep 4
 $rounds = 0
 for ($round = 1; $round -le 3; $round++) {
   # Each round finds Settings' "Sign in" anew: the main page has to be alive and answering.
-  $main = Win 'Spotless'
+  $main = Win 'Ztunes'
   $ok = $false
   for ($i = 0; $i -lt 15 -and -not $ok; $i++) { $ok = Press $main 'Sign in'; if (-not $ok) { Start-Sleep 1 } }
   if (-not $ok -and $round -eq 1) {
@@ -35,7 +35,7 @@ for ($round = 1; $round -le 3; $round++) {
   }
   if (-not $ok) { Shot "signin-no-button-$round"; break }
   $login = $null
-  for ($i = 0; $i -lt 30 -and -not $login; $i++) { Start-Sleep 1; $login = $A::RootElement.FindFirst($Scope::Descendants, (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, 'Sign in to YouTube Music · Spotless'))) }
+  for ($i = 0; $i -lt 30 -and -not $login; $i++) { Start-Sleep 1; $login = $A::RootElement.FindFirst($Scope::Descendants, (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, 'Sign in to YouTube Music · Ztunes'))) }
   if (-not $login) { Shot "signin-no-window-$round"; break }
   Start-Sleep 5
   Shot "signin-open-$round"
@@ -44,23 +44,23 @@ for ($round = 1; $round -le 3; $round++) {
   # The sheet behind it may still be up: its Close/Cancel.
   # (Its "Cancel", not "Close": the title bar's own ✕ is also a button named Close, and that one
   # hides the app to the tray, which is what pressed it in an earlier version of this probe.)
-  Press (Win 'Spotless') 'Cancel' | Out-Null
+  Press (Win 'Ztunes') 'Cancel' | Out-Null
   Start-Sleep 3
   Shot "signin-closed-$round"
-  $state = if ($p.HasExited) { "EXITED code $($p.ExitCode)" } elseif (-not (Win 'Spotless')) { 'running, main window not on screen' } else { 'running, window shown' }
+  $state = if ($p.HasExited) { "EXITED code $($p.ExitCode)" } elseif (-not (Win 'Ztunes')) { 'running, main window not on screen' } else { 'running, window shown' }
   Write-Host "round ${round} after closing the sign-in window: $state"
-  Copy-Item "$env:APPDATA\app.spotless.desktop\encore.log" "$Out\signin-encore-$round.log" -ErrorAction SilentlyContinue
-  if ($p.HasExited -or -not (Win 'Spotless')) { break }
+  Copy-Item "$env:APPDATA\app.ztunes.desktop\encore.log" "$Out\signin-encore-$round.log" -ErrorAction SilentlyContinue
+  if ($p.HasExited -or -not (Win 'Ztunes')) { break }
   $rounds = $round
 }
 $alive = -not $p.HasExited
-$main = Win 'Spotless'
+$main = Win 'Ztunes'
 $answering = $rounds -eq 3
-$log = Get-Content "$env:APPDATA\app.spotless.desktop\encore.log" -Raw
+$log = Get-Content "$env:APPDATA\app.ztunes.desktop\encore.log" -Raw
 $after = $log.Substring([Math]::Max(0, $log.IndexOf('sign-in window finished')))
 $errors = ($after -split "`n" | Where-Object { $_ -match 'WebView2 error|ERROR tauri_runtime_wry' }).Count
 Write-Host "rounds: $rounds/3  alive: $alive  main page answering: $answering  WebView2 errors after closing: $errors"
 "### Sign-in window closed by the user: alive $alive, main page answering $answering, WebView2 errors $errors" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-Copy-Item "$env:APPDATA\app.spotless.desktop\encore.log" "$Out\signin-encore.log"
+Copy-Item "$env:APPDATA\app.ztunes.desktop\encore.log" "$Out\signin-encore.log"
 Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
 if (-not $alive -or -not $answering -or $errors -gt 0) { throw 'the app did not survive the sign-in window closing' }

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Spotless",
+  "productName": "Ztunes",
   "version": "1.0.5",
-  "identifier": "app.spotless.desktop",
+  "identifier": "app.ztunes.desktop",
   "build": {
     "frontendDist": "../ui/build",
     "devUrl": "http://localhost:5183",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "create": false,
-        "title": "Spotless",
+        "title": "Ztunes",
         "width": 1280,
         "height": 832,
         "minWidth": 800,
@@ -57,14 +57,14 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/fjenn/spotless/releases/latest/download/latest.json"
+        "https://github.com/yasinbeigyyasin/Ztunes/releases/latest/download/latest.json"
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE5OTBGMjE5NTI0MjJFQzUKUldURkxrSlNHZktRR1N5dFUzRVJ2aVhPS2h1UVJkM0REOWp6aDBFaUVSNHFma1c1RmdPNzdOWEkK"
     },
     "deep-link": {
       "desktop": {
         "schemes": [
-          "spotless",
+          "ztunes",
           "encore"
         ]
       }

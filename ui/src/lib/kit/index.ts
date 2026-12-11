@@ -1,4 +1,4 @@
-// Spotless UI kit — usage guide: ~/music-app/docs/streams/ui-kit.md
+// Ztunes UI kit — usage guide: ~/music-app/docs/streams/ui-kit.md
 export { default as Icon, type IconComponent } from './Icon.svelte';
 export { default as Logo } from './Logo.svelte';
 export { default as Tooltip } from './Tooltip.svelte';

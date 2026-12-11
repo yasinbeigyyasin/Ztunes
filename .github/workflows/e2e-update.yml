@@ -54,14 +54,14 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          gh release download $env:FROM --repo $env:GITHUB_REPOSITORY --pattern Spotless-Setup.exe --dir $env:RUNNER_TEMP
-          Start-Process "$env:RUNNER_TEMP\Spotless-Setup.exe" -ArgumentList '/S' -Wait
-          $exe = Get-ChildItem "$env:LOCALAPPDATA\Spotless", "$env:LOCALAPPDATA\Programs", "$env:ProgramFiles" -Recurse -Filter Spotless.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          gh release download $env:FROM --repo $env:GITHUB_REPOSITORY --pattern Ztunes-Setup.exe --dir $env:RUNNER_TEMP
+          Start-Process "$env:RUNNER_TEMP\Ztunes-Setup.exe" -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Ztunes", "$env:LOCALAPPDATA\Programs", "$env:ProgramFiles" -Recurse -Filter Ztunes.exe -ErrorAction SilentlyContinue | Select-Object -First 1
           node e2e/scripts/patch-feed.mjs $exe.FullName
-          "SPOTLESS_APP=$($exe.FullName)" | Out-File -Append $env:GITHUB_ENV
+          "ZTUNES_APP=$($exe.FullName)" | Out-File -Append $env:GITHUB_ENV
       - name: Update from inside the app (banner › Install, through UI Automation)
         shell: pwsh
-        run: ./e2e/scripts/update-windows.ps1 -Exe $env:SPOTLESS_APP -Want $env:TO.TrimStart('v')
+        run: ./e2e/scripts/update-windows.ps1 -Exe $env:ZTUNES_APP -Want $env:TO.TrimStart('v')
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -91,15 +91,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ~/Applications w && cd w
-          gh release download "$FROM" --repo "$GITHUB_REPOSITORY" --pattern Spotless.AppImage
-          chmod +x Spotless.AppImage && ./Spotless.AppImage --appimage-extract >/dev/null
-          node "$GITHUB_WORKSPACE/e2e/scripts/patch-feed.mjs" squashfs-root/usr/bin/spotless
+          gh release download "$FROM" --repo "$GITHUB_REPOSITORY" --pattern Ztunes.AppImage
+          chmod +x Ztunes.AppImage && ./Ztunes.AppImage --appimage-extract >/dev/null
+          node "$GITHUB_WORKSPACE/e2e/scripts/patch-feed.mjs" squashfs-root/usr/bin/ztunes
           chmod -R a+rX squashfs-root  # --appimage-extract leaves it 0700; appimagetool refuses that
           curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
-          chmod +x appimagetool && ARCH=x86_64 ./appimagetool --no-appstream squashfs-root ~/Applications/Spotless.AppImage >/dev/null
-          gh release download "$TO" --repo "$GITHUB_REPOSITORY" --pattern Spotless.AppImage --dir to
-          echo "WANT_SHA=$(sha256sum to/Spotless.AppImage | cut -d' ' -f1)" >> "$GITHUB_ENV"
-          echo "SPOTLESS_APP=$HOME/Applications/Spotless.AppImage" >> "$GITHUB_ENV"
+          chmod +x appimagetool && ARCH=x86_64 ./appimagetool --no-appstream squashfs-root ~/Applications/Ztunes.AppImage >/dev/null
+          gh release download "$TO" --repo "$GITHUB_REPOSITORY" --pattern Ztunes.AppImage --dir to
+          echo "WANT_SHA=$(sha256sum to/Ztunes.AppImage | cut -d' ' -f1)" >> "$GITHUB_ENV"
+          echo "ZTUNES_APP=$HOME/Applications/Ztunes.AppImage" >> "$GITHUB_ENV"
       - name: Update from inside the app
         working-directory: e2e
         env:
@@ -113,8 +113,8 @@ jobs:
           cat > /tmp/after.sh <<'EOS'
           export DISPLAY=:99
           for i in $(seq 1 36); do
-            have=$(sha256sum "$SPOTLESS_APP" | cut -d' ' -f1)
-            run=$(pgrep -f "Spotless.AppImage|/spotless" | head -1 || true)
+            have=$(sha256sum "$ZTUNES_APP" | cut -d' ' -f1)
+            run=$(pgrep -f "Ztunes.AppImage|/ztunes" | head -1 || true)
             [ "$have" = "$WANT_SHA" ] && [ -n "$run" ] && break
             sleep 5
           done

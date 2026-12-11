@@ -19,4 +19,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "spotless-core"
+rootProject.name = "ztunes-core"

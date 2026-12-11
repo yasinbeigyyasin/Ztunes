@@ -1,10 +1,10 @@
 # Builds the signed Android APKs from the same source and version as the Mac app and attaches them
 # to that tag's GitHub Release, next to the DMG:
-#   Spotless-android.apk                      stable name (the universal APK), what the website links to
-#   Spotless-<version>-android-arm64.apk      arm64-v8a: every current phone
-#   Spotless-<version>-android-armv7.apk      armeabi-v7a: old 32-bit phones
-#   Spotless-<version>-android-x86_64.apk     emulators, Chromebooks
-#   Spotless-<version>-android-universal.apk  all three
+#   Ztunes-android.apk                      stable name (the universal APK), what the website links to
+#   Ztunes-<version>-android-arm64.apk      arm64-v8a: every current phone
+#   Ztunes-<version>-android-armv7.apk      armeabi-v7a: old 32-bit phones
+#   Ztunes-<version>-android-x86_64.apk     emulators, Chromebooks
+#   Ztunes-<version>-android-universal.apk  all three
 # and rewrites the release's SHA256SUMS so it lists them (as release-checksums.yml does).
 #
 # Start it by pushing a tag (v*, together with release-mac.yml), or from the Actions tab:
@@ -39,8 +39,8 @@ concurrency:
 
 jobs:
   build:
-    # v* tags are the whole-app release of fjenn/spotless; editions built from it (no Android key) skip.
-    if: github.event_name != 'push' || github.repository == 'fjenn/spotless'
+    # v* tags are the whole-app release of yasinbeigyyasin/Ztunes; editions built from it (no Android key) skip.
+    if: github.event_name != 'push' || github.repository == 'yasinbeigyyasin/Ztunes'
     permissions:
       contents: read
     uses: ./.github/workflows/android.yml
@@ -62,7 +62,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: Spotless-android-apks
+          name: Ztunes-android-apks
           path: dist
 
       # Waits for release-mac.yml to publish the release (latest.json is its last asset).
@@ -76,12 +76,12 @@ jobs:
           done
           ls -la dist
           gh release upload "$TAG" --clobber \
-            "dist/Spotless-android.apk" \
-            "dist/Spotless-$VERSION-android-arm64.apk" \
-            "dist/Spotless-$VERSION-android-armv7.apk" \
-            "dist/Spotless-$VERSION-android-x86_64.apk" \
-            "dist/Spotless-$VERSION-android-universal.apk"
-          echo "### Spotless $VERSION for Android attached to $TAG" >> "$GITHUB_STEP_SUMMARY"
+            "dist/Ztunes-android.apk" \
+            "dist/Ztunes-$VERSION-android-arm64.apk" \
+            "dist/Ztunes-$VERSION-android-armv7.apk" \
+            "dist/Ztunes-$VERSION-android-x86_64.apk" \
+            "dist/Ztunes-$VERSION-android-universal.apk"
+          echo "### Ztunes $VERSION for Android attached to $TAG" >> "$GITHUB_STEP_SUMMARY"
 
       # The same list release-checksums.yml writes after the Linux and Windows jobs (GitHub's own
       # digests of every asset), written again here in case this job is the last to attach.

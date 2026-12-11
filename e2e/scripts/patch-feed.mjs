@@ -1,4 +1,4 @@
-// Point an installed Spotless binary's update feed at the test feed, byte for byte the same
+// Point an installed Ztunes binary's update feed at the test feed, byte for byte the same
 // length: releases/latest/download/latest.json → releases/download/e2eupd/latest.json. Nothing else
 // in the app changes, so what runs is the shipped updater against a real newer release.
 import fs from 'node:fs';

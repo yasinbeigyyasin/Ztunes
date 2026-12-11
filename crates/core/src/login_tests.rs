@@ -82,7 +82,7 @@ fn fake_youtube(signed_in: bool) -> String {
 
 /// A fresh core in its own data dir, talking to [`fake_youtube`]. `None` without libmpv.
 fn boot(name: &str, signed_in: bool) -> Option<(Arc<AppState>, Arc<Recorder>)> {
-    let dir = std::env::temp_dir().join(format!("spotless-login-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ztunes-login-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let rec = Arc::new(Recorder { dir: dir.clone(), events: Mutex::default() });
@@ -110,7 +110,7 @@ fn late_jar(empty: usize) -> impl FnMut() -> std::future::Ready<Option<String>> 
 }
 
 #[test]
-fn cookies_that_arrive_late_still_sign_spotless_in() {
+fn cookies_that_arrive_late_still_sign_ztunes_in() {
     let Some((st, rec)) = boot("late", true) else { return };
     let (_nudge_tx, mut nudge) = tokio::sync::mpsc::unbounded_channel();
     crate::rt::handle().block_on(async {
@@ -118,7 +118,7 @@ fn cookies_that_arrive_late_still_sign_spotless_in() {
         let end = capture(&st, late_jar(5), &mut nudge, MS, Duration::from_secs(5)).await;
         assert_eq!(end, End::SignedIn);
     });
-    // Spotless itself is signed in, not just the web page.
+    // Ztunes itself is signed in, not just the web page.
     assert!(st.it.is_logged_in());
     let accounts = st.db.list_accounts();
     assert_eq!(accounts.len(), 1, "the account row is saved");

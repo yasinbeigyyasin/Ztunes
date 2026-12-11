@@ -10,9 +10,9 @@ export type PairStep = 'intro' | 'show' | 'enter' | 'success';
 
 export const devices = $state({
 	status: null as SyncStatus | null,
-	/** The linking dialog. `qr`: a `spotless://pair` link to join with at once (deep link). */
+	/** The linking dialog. `qr`: a `ztunes://pair` link to join with at once (deep link). */
 	pair: { open: false, step: 'intro' as PairStep, qr: null as string | null, nonce: 0 },
-	/** The first-run "Using Spotless on your iPhone too?" screen. */
+	/** The first-run "Using Ztunes on your iPhone too?" screen. */
 	welcome: false,
 	welcomeQueued: false,
 	/** Home's one-time hint. */
@@ -23,7 +23,7 @@ export const linked = () => !!devices.status?.paired;
 
 // ── per-device memory (localStorage; not synced) ──
 type Memo = { firstUse: number | null; hintShown: boolean; welcomeShown: boolean };
-const KEY = 'spotless:devices';
+const KEY = 'ztunes:devices';
 function memo(): Memo {
 	const d: Memo = { firstUse: null, hintShown: false, welcomeShown: false };
 	if (!browser) return d;
@@ -52,7 +52,7 @@ export async function refreshDevices() {
 	return devices.status;
 }
 
-/** Open the linking dialog: at a step, or joining with a QR link (`spotless://pair?…`). */
+/** Open the linking dialog: at a step, or joining with a QR link (`ztunes://pair?…`). */
 export function openPairing(opts: { step?: PairStep; qr?: string } = {}) {
 	devices.pair = {
 		open: true,

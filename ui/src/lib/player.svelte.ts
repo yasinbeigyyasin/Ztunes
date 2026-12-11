@@ -1214,7 +1214,7 @@ export async function startRadio(
 /** The last search pick, so the right panel can say "Playing from search" with its query while
  *  that queue lasts. Rust keeps the query as the queue's `sourceName` (`play`'s `from`); this only
  *  remembers that it was a search, which a bare `sourceName` can't tell apart from a title. */
-const PICK_KEY = 'spotless.searchPick';
+const PICK_KEY = 'ztunes.searchPick';
 export const searchPick = $state<{ query: string; videoId: string } | { query: null; videoId: null }>(
 	(() => {
 		try {
@@ -1353,7 +1353,7 @@ function signInEvent(event: SignInEvent) {
 	ui.signIn = nextSignIn(ui.signIn, event);
 }
 
-/** Open the Google sign-in window (or bring it back) and show "Signing in…" until Spotless is in. */
+/** Open the Google sign-in window (or bring it back) and show "Signing in…" until Ztunes is in. */
 export function startSignIn(addAccount = false) {
 	signInEvent({ type: 'start' });
 	api.loginWebview(addAccount).catch((e) => signInEvent({ type: 'error', message: String(e) }));

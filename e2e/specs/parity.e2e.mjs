@@ -1,4 +1,4 @@
-// Spotless feature parity, end to end, on the INSTALLED app (Windows / Linux).
+// Ztunes feature parity, end to end, on the INSTALLED app (Windows / Linux).
 // Every test drives the real UI where a user would, and checks the result through the app's own
 // backend (window.__TAURI_INTERNALS__.invoke — the same calls the UI makes) and, where the OS is
 // involved, through the OS itself (lib/os.mjs). A screenshot of every page and state lands in
@@ -278,7 +278,7 @@ function toSong(b) {
 // local files (mpv → the sound card) and an RSS podcast (mpv streaming https itself). Everything
 // downstream of the stream URL — mpv, the audio device, EQ, speed, queue, media keys — is the same
 // code either way. Searching, browsing, lyrics and radio still use YouTube Music / LRCLIB live.
-const LOCAL_DIR = path.join(os.tmpdir(), 'spotless e2e music');
+const LOCAL_DIR = path.join(os.tmpdir(), 'ztunes e2e music');
 const LOCAL_FILES = [
 	['E2E Artist - Tone A.wav', 90, 440],
 	['E2E Artist - Tone B.wav', 90, 550],
@@ -934,12 +934,12 @@ describe('OS integration', () => {
 		note('media session (SMTC / MPRIS) shows the track and obeys play/pause', `${s.app}: "${s.title}" / ${s.artist} (${s.status})`);
 	});
 
-	it('deep link spotless:// through the OS opens the page', async () => {
+	it('deep link ztunes:// through the OS opens the page', async () => {
 		const handler = sys.urlHandler();
-		note('deep link spotless:// through the OS opens the page', `handler: ${handler}`);
-		assert.ok(handler, 'spotless:// is registered with the OS');
+		note('deep link ztunes:// through the OS opens the page', `handler: ${handler}`);
+		assert.ok(handler, 'ztunes:// is registered with the OS');
 		await go('/');
-		sys.openUrl(`spotless://artist/${state.artist.id}`);
+		sys.openUrl(`ztunes://artist/${state.artist.id}`);
 		await until(async () => (await browser.execute(() => location.pathname)) === `/artist/${state.artist.id}`, { timeout: 30_000, msg: 'artist page from the link' });
 		await sleep(1500);
 		await shot('deep-link-artist');
@@ -959,7 +959,7 @@ describe('OS integration', () => {
 			note('tray icon: present, menu, brings the window back', `Explorer has the icon (${t.registered}); window brought back by a second launch`);
 			await sys.launchAgain();
 		} else if (sys.IS_WIN) sys.trayInvokeWindows();
-		else sys.trayClick(t.names.find((x) => /show|open/i.test(x)) ?? 'Show Spotless');
+		else sys.trayClick(t.names.find((x) => /show|open/i.test(x)) ?? 'Show Ztunes');
 		await until(() => inv('plugin:window|is_visible', { label: 'main' }), { msg: 'window back from the tray' });
 		await toMain();
 		if (!sys.IS_WIN) {

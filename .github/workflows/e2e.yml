@@ -80,28 +80,28 @@ jobs:
           Expand-Archive "$dir\d.zip" -DestinationPath $dir -Force
           "NATIVE_DRIVER=$dir\msedgedriver.exe" | Out-File -Append $env:GITHUB_ENV
 
-      - name: Install Spotless (silent NSIS, like a user)
+      - name: Install Ztunes (silent NSIS, like a user)
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           if ("${{ inputs.windows_run }}") {
-            gh run download "${{ inputs.windows_run }}" --repo $env:GITHUB_REPOSITORY --pattern 'Spotless-*-windows' --dir "$env:RUNNER_TEMP\art"
-            Copy-Item (Get-ChildItem "$env:RUNNER_TEMP\art" -Recurse -Filter Spotless-Setup.exe | Select-Object -First 1).FullName "$env:RUNNER_TEMP\Spotless-Setup.exe"
+            gh run download "${{ inputs.windows_run }}" --repo $env:GITHUB_REPOSITORY --pattern 'Ztunes-*-windows' --dir "$env:RUNNER_TEMP\art"
+            Copy-Item (Get-ChildItem "$env:RUNNER_TEMP\art" -Recurse -Filter Ztunes-Setup.exe | Select-Object -First 1).FullName "$env:RUNNER_TEMP\Ztunes-Setup.exe"
           } else {
-            gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern Spotless-Setup.exe --dir $env:RUNNER_TEMP
+            gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern Ztunes-Setup.exe --dir $env:RUNNER_TEMP
           }
-          Start-Process "$env:RUNNER_TEMP\Spotless-Setup.exe" -ArgumentList '/S' -Wait
-          $exe = Get-ChildItem "$env:LOCALAPPDATA\Spotless", "$env:LOCALAPPDATA\Programs", "$env:ProgramFiles" -Recurse -Filter Spotless.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $exe) { throw "Spotless.exe not found after install" }
+          Start-Process "$env:RUNNER_TEMP\Ztunes-Setup.exe" -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Ztunes", "$env:LOCALAPPDATA\Programs", "$env:ProgramFiles" -Recurse -Filter Ztunes.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw "Ztunes.exe not found after install" }
           Write-Host "installed: $($exe.FullName)"
           Get-ChildItem $exe.DirectoryName | Format-Table Name, Length
-          "SPOTLESS_APP=$($exe.FullName)" | Out-File -Append $env:GITHUB_ENV
+          "ZTUNES_APP=$($exe.FullName)" | Out-File -Append $env:GITHUB_ENV
 
       - name: Startup check (installed app, no WebDriver)
         shell: pwsh
         run: |
           $out = "$env:RUNNER_TEMP\e2e-out"; New-Item -ItemType Directory -Force "$out\shots" | Out-Null
-          $p = Start-Process $env:SPOTLESS_APP -PassThru
+          $p = Start-Process $env:ZTUNES_APP -PassThru
           Start-Sleep 30
           Write-Host "alive after 30 s: $(-not $p.HasExited)  exit code: $($p.ExitCode)"
           Get-CimInstance Win32_Process -Filter "name='msedgewebview2.exe'" | Select-Object -First 2 -ExpandProperty CommandLine
@@ -109,16 +109,16 @@ jobs:
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
           [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
           $bmp.Save("$out\shots\00-startup-check.png")
-          Get-ChildItem $env:APPDATA, $env:LOCALAPPDATA -Recurse -Filter *.log -ErrorAction SilentlyContinue | Where-Object FullName -match 'spotless' | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 60 }
-          Get-WinEvent -LogName Application -MaxEvents 50 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'Spotless' } | Format-List TimeCreated, Id, ProviderName, Message
-          Stop-Process -Name Spotless -Force -ErrorAction SilentlyContinue
+          Get-ChildItem $env:APPDATA, $env:LOCALAPPDATA -Recurse -Filter *.log -ErrorAction SilentlyContinue | Where-Object FullName -match 'ztunes' | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 60 }
+          Get-WinEvent -LogName Application -MaxEvents 50 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'Ztunes' } | Format-List TimeCreated, Id, ProviderName, Message
+          Stop-Process -Name Ztunes -Force -ErrorAction SilentlyContinue
           Start-Sleep 3
       - name: WebView2 DevTools port for the test (policy, like an admin would set it)
         shell: pwsh
         run: |
           $k = 'HKCU:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
           New-Item -Path $k -Force | Out-Null
-          New-ItemProperty -Path $k -Name 'Spotless.exe' -Value '--remote-debugging-port=9222' -PropertyType String -Force | Out-Null
+          New-ItemProperty -Path $k -Name 'Ztunes.exe' -Value '--remote-debugging-port=9222' -PropertyType String -Force | Out-Null
       - name: Run the suite
         working-directory: e2e
         shell: pwsh
@@ -175,28 +175,28 @@ jobs:
       - if: steps.td.outputs.cache-hit != 'true'
         run: cargo install tauri-driver --locked
 
-      - name: Install Spotless (${{ matrix.format }})
+      - name: Install Ztunes (${{ matrix.format }})
         run: |
           set -euo pipefail
           if [ "${{ matrix.format }}" = appimage ]; then
             mkdir -p "$HOME/Applications"
             if [ -n "${{ inputs.linux_run }}" ]; then
               gh run download "${{ inputs.linux_run }}" --repo "$GITHUB_REPOSITORY" -n linux-packages --dir art
-              cp "$(find art -name '*.AppImage' | head -1)" "$HOME/Applications/Spotless.AppImage"
+              cp "$(find art -name '*.AppImage' | head -1)" "$HOME/Applications/Ztunes.AppImage"
             else
-              gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern Spotless.AppImage --dir "$HOME/Applications"
+              gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern Ztunes.AppImage --dir "$HOME/Applications"
             fi
-            chmod +x "$HOME/Applications/Spotless.AppImage"
-            echo "SPOTLESS_APP=$HOME/Applications/Spotless.AppImage" >> "$GITHUB_ENV"
+            chmod +x "$HOME/Applications/Ztunes.AppImage"
+            echo "ZTUNES_APP=$HOME/Applications/Ztunes.AppImage" >> "$GITHUB_ENV"
           else
             if [ -n "${{ inputs.linux_run }}" ]; then
               gh run download "${{ inputs.linux_run }}" --repo "$GITHUB_REPOSITORY" -n linux-packages --dir art
-              cp "$(find art -name '*.deb' | head -1)" "$RUNNER_TEMP/Spotless_amd64.deb"
+              cp "$(find art -name '*.deb' | head -1)" "$RUNNER_TEMP/Ztunes_amd64.deb"
             else
-              gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern Spotless_amd64.deb --dir "$RUNNER_TEMP"
+              gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern Ztunes_amd64.deb --dir "$RUNNER_TEMP"
             fi
-            sudo apt-get install -y -qq "$RUNNER_TEMP/Spotless_amd64.deb"
-            echo "SPOTLESS_APP=$(command -v spotless)" >> "$GITHUB_ENV"
+            sudo apt-get install -y -qq "$RUNNER_TEMP/Ztunes_amd64.deb"
+            echo "ZTUNES_APP=$(command -v ztunes)" >> "$GITHUB_ENV"
           fi
 
       - name: Run the suite
@@ -205,7 +205,7 @@ jobs:
           E2E_OUT: ${{ runner.temp }}/e2e-out
           TAURI_WEBVIEW_AUTOMATION: "true"
           TAURI_AUTOMATION: "true"
-          SPOTLESS_NO_MOVE: "1"
+          ZTUNES_NO_MOVE: "1"
         run: |
           npm install --no-audit --no-fund
           dbus-run-session -- bash scripts/run-linux.sh
@@ -229,7 +229,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
-      MPV_DEV_URL: https://github.com/fjenn/spotless/releases/download/deps/libmpv-2-x86_64-20260610-git-304426c.7z
+      MPV_DEV_URL: https://github.com/yasinbeigyyasin/Ztunes/releases/download/deps/libmpv-2-x86_64-20260610-git-304426c.7z
       MPV_DEV_SHA256: af708edcdf6ed12ac7b2bb31b4cbeba0bf7d4eef345a715ef5de782c0ddd6671
     steps:
       - uses: actions/checkout@v4
@@ -263,7 +263,7 @@ jobs:
         run: |
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=25 -t 180 -c:v libx264 -preset ultrafast -b:v 1M -g 50 -movflags +faststart -an "$RUNNER_TEMP/picture.mp4"
           ls -la "$RUNNER_TEMP/picture.mp4"
-          echo "SPOTLESS_TEST_VIDEO=$RUNNER_TEMP/picture.mp4" >> "$GITHUB_ENV"
+          echo "ZTUNES_TEST_VIDEO=$RUNNER_TEMP/picture.mp4" >> "$GITHUB_ENV"
       - name: The sound plays on when the picture's stream dies
         shell: bash
         run: cargo test -p player --lib a_dead_picture_stream_never_stops_the_sound_after_a_seek -- --nocapture
@@ -284,22 +284,22 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Install Spotless
+      - name: Install Ztunes
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           if ("${{ inputs.windows_run }}") {
-            gh run download "${{ inputs.windows_run }}" --repo $env:GITHUB_REPOSITORY --pattern 'Spotless-*-windows' --dir "$env:RUNNER_TEMP\art"
-            Copy-Item (Get-ChildItem "$env:RUNNER_TEMP\art" -Recurse -Filter Spotless-Setup.exe | Select-Object -First 1).FullName "$env:RUNNER_TEMP\Spotless-Setup.exe"
+            gh run download "${{ inputs.windows_run }}" --repo $env:GITHUB_REPOSITORY --pattern 'Ztunes-*-windows' --dir "$env:RUNNER_TEMP\art"
+            Copy-Item (Get-ChildItem "$env:RUNNER_TEMP\art" -Recurse -Filter Ztunes-Setup.exe | Select-Object -First 1).FullName "$env:RUNNER_TEMP\Ztunes-Setup.exe"
           } else {
-            gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern Spotless-Setup.exe --dir $env:RUNNER_TEMP
+            gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern Ztunes-Setup.exe --dir $env:RUNNER_TEMP
           }
-          Start-Process "$env:RUNNER_TEMP\Spotless-Setup.exe" -ArgumentList '/S' -Wait
-          $exe = Get-ChildItem "$env:LOCALAPPDATA\Spotless" -Recurse -Filter Spotless.exe | Select-Object -First 1
-          "SPOTLESS_APP=$($exe.FullName)" | Out-File -Append $env:GITHUB_ENV
+          Start-Process "$env:RUNNER_TEMP\Ztunes-Setup.exe" -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Ztunes" -Recurse -Filter Ztunes.exe | Select-Object -First 1
+          "ZTUNES_APP=$($exe.FullName)" | Out-File -Append $env:GITHUB_ENV
       - name: Sign-in window, opened and closed
         shell: pwsh
-        run: ./e2e/scripts/signin-cancel-windows.ps1 -Exe $env:SPOTLESS_APP
+        run: ./e2e/scripts/signin-cancel-windows.ps1 -Exe $env:ZTUNES_APP
       - uses: actions/upload-artifact@v4
         if: always()
         with:

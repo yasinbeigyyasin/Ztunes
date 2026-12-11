@@ -82,7 +82,7 @@ rustypipe-botguard = { version = "0.1.2", optional = true }
 # deno_web pins =0.8.33. 0.31 to 0.34 fetch IPADIC from hosts that are gone.
 lindera = { version = "=0.30.0", default-features = false, features = ["ipadic"], optional = true }
 
-# Device sync's LAN discovery (`_spotless-sync._tcp`). Not on iOS: raw multicast there needs an
+# Device sync's LAN discovery (`_ztunes-sync._tcp`). Not on iOS: raw multicast there needs an
 # entitlement, so the iPhone browses with Bonjour in Swift and hands the address to the core.
 # Android does the same with NsdManager in Kotlin (multicast there needs a Wi-Fi MulticastLock).
 [target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies.mdns-sd]

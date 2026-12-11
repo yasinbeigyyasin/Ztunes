@@ -11,7 +11,7 @@ function Shot($name) {
   [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
   $bmp.Save("$Shots\$name.png")
 }
-function Version { (Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall | Get-ItemProperty | Where-Object DisplayName -match 'Spotless').DisplayVersion }
+function Version { (Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall | Get-ItemProperty | Where-Object DisplayName -match 'Ztunes').DisplayVersion }
 
 Write-Host "installed before: $(Version)"
 Start-Process $Exe | Out-Null
@@ -20,7 +20,7 @@ $button = New-Object System.Windows.Automation.PropertyCondition($A::ControlType
 $install = $null
 for ($i = 0; $i -lt 60 -and -not $install; $i++) {
   Start-Sleep 3
-  $win = $A::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Children, (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, 'Spotless')))
+  $win = $A::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Children, (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, 'Ztunes')))
   if ($win) {
     # Dismiss first-run dialogs ("Not now") so the banner is reachable.
     foreach ($b in $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, $button)) {
@@ -36,7 +36,7 @@ Write-Host "Install pressed"
 $v = $null; $p = $null
 for ($i = 0; $i -lt 60; $i++) {
   Start-Sleep 5
-  $v = Version; $p = Get-Process Spotless -ErrorAction SilentlyContinue
+  $v = Version; $p = Get-Process Ztunes -ErrorAction SilentlyContinue
   if ($v -eq $Want -and $p) { break }
 }
 Start-Sleep 10
@@ -44,4 +44,4 @@ Shot 'after-update'
 Write-Host "installed after: $v; running: $([bool]$p)"
 "### Windows update → installed $v, running $([bool]$p)" | Out-File -Append $env:GITHUB_STEP_SUMMARY
 if ($v -ne $Want) { throw "installed version is $v, wanted $Want" }
-if (-not $p) { throw "Spotless did not relaunch after the update" }
+if (-not $p) { throw "Ztunes did not relaunch after the update" }

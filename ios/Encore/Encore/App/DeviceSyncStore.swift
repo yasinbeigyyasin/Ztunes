@@ -114,7 +114,7 @@ final class DeviceSyncStore {
         if step == .enterCode || step == .scan { bonjour.start() }
     }
 
-    /// `spotless://pair?…` (the system camera or a pasted link): join with it straight away.
+    /// `ztunes://pair?…` (the system camera or a pasted link): join with it straight away.
     func openJoin(qr: String) {
         open(.enterCode)
         let r = CodeEntry.read(qr)
@@ -276,12 +276,12 @@ final class DeviceSyncStore {
 
 // MARK: Bonjour
 
-/// Finds devices showing a code (`_spotless-sync._tcp` with TXT `pairing=1`) and resolves each to
+/// Finds devices showing a code (`_ztunes-sync._tcp` with TXT `pairing=1`) and resolves each to
 /// an IPv4 address and port for `sync_join`. Notices when Local Network access is denied.
 @MainActor
 final class SyncBonjour {
     struct Host: Equatable { var host: String; var port: Int; var dev: String? }
-    static let type = "_spotless-sync._tcp"
+    static let type = "_ztunes-sync._tcp"
 
     private(set) var hosts: [Host] = []
     private(set) var denied = false

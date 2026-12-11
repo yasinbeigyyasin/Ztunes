@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Spotless smoke check (~1-2 min): live search + stream resolve via the innertube crate,
+# Ztunes smoke check (~1-2 min): live search + stream resolve via the innertube crate,
 # then launch the built app with a song link and confirm it resolves and plays.
 # Usage: scripts/smoke.sh [path-to-binary]
 set -uo pipefail
 # Never offer "Move to Applications" (src-tauri/src/install.rs) to a test launch.
-export SPOTLESS_NO_MOVE=1
+export ZTUNES_NO_MOVE=1
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BIN="${1:-$ROOT/target/release/limusic-app}"
 [ -x "$BIN" ] || BIN="$ROOT/target/debug/limusic-app"
-# The app's data folder: Spotless's, else the pre-rename Encore one (the app moves that to the
-# Spotless one at its first launch, so look again after the launch below), else Limusic's.
+# The app's data folder: Ztunes's, else the pre-rename Encore one (the app moves that to the
+# Ztunes one at its first launch, so look again after the launch below), else Limusic's.
 data_dir() {
   local d
-  for d in app.spotless.desktop app.encore.desktop com.limusic.desktop; do
+  for d in app.ztunes.desktop app.encore.desktop com.limusic.desktop; do
     [ -d "$HOME/Library/Application Support/$d" ] && { echo "$HOME/Library/Application Support/$d"; return; }
   done
-  echo "$HOME/Library/Application Support/app.spotless.desktop"
+  echo "$HOME/Library/Application Support/app.ztunes.desktop"
 }
 DATA="${ENCORE_DATA:-$(data_dir)}"
 LOG=$(ls "$DATA"/*.log 2>/dev/null | head -1)

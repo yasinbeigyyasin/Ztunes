@@ -6,7 +6,7 @@
 #   4. `dumpsys media_session` shows the title, the artist and the state;
 #   5. the task swiped away: the sound carries on, and the notification pauses it.
 # Uses the debug build of the app itself (MainActivity with its launch arguments) and the
-# `traceAudio` POS lines (logcat tag SpotlessAudio), like scripts/verify-ios-audio.sh.
+# `traceAudio` POS lines (logcat tag ZtunesAudio), like scripts/verify-ios-audio.sh.
 #
 #   ANDROID_SERIAL=emulator-5590 scripts/verify-android-playback.sh [videoId]
 # Needs: ANDROID_HOME, a booted emulator, and the debug APK built (cd android && ./gradlew :app:assembleDebug).
@@ -24,8 +24,8 @@ if [ -z "$SERIAL" ]; then
   attached=$("$ADB" devices | awk 'NR > 1 && $2 == "device" { print $1 }')
   if [ "$(echo "$attached" | grep -c .)" = 1 ]; then SERIAL=$attached; else SERIAL=emulator-5590; fi
 fi
-PKG=app.spotlessmusic.android
-ACTIVITY=$PKG/app.spotless.MainActivity
+PKG=app.ztunesmusic.android
+ACTIVITY=$PKG/app.ztunes.MainActivity
 SONG=${1:-lYBUbBu4W08}
 APK=${ANDROID_APK:-android/app/build/outputs/apk/debug/app-debug.apk}
 OUT=${VERIFY_OUT:-}
@@ -43,17 +43,17 @@ fail() {
 evidence() {
   [ -n "$OUT" ] || return 0
   adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
-  adb exec-out run-as $PKG cat cache/spotless/encore.log > "$OUT/encore.log" 2>/dev/null || true
+  adb exec-out run-as $PKG cat cache/ztunes/encore.log > "$OUT/encore.log" 2>/dev/null || true
   adb shell dumpsys media_session > "$OUT/media_session.txt" 2>/dev/null || true
   adb exec-out screencap -p > "$OUT/end.png" 2>/dev/null || true
 }
 
-pos_line() { adb logcat -d -s SpotlessAudio | grep ' POS ' | tail -1; }
+pos_line() { adb logcat -d -s ZtunesAudio | grep ' POS ' | tail -1; }
 field() { sed -nE "s/.* $1=([^ ]*).*/\1/p"; }
 pos() { pos_line | field pos; }
 paused() { pos_line | field paused; }
 track() { pos_line | field id; }
-session() { adb shell dumpsys media_session | grep -A 14 "$PKG/Spotless"; }
+session() { adb shell dumpsys media_session | grep -A 14 "$PKG/Ztunes"; }
 # a > b + c, in floats
 gt() { awk -v a="$1" -v b="$2" -v c="${3:-0}" 'BEGIN { exit !(a > b + c) }'; }
 wait_for() { # wait_for <seconds> <command...>: until the command succeeds
@@ -109,8 +109,8 @@ if wait_for 60 changed; then pass "3 KEYCODE_MEDIA_NEXT: $before -> $(track), pl
 
 # 4. the system's media session (a title may hold a quote itself: `What Is Love (7" Mix)`)
 sleep 2
-title=$(adb logcat -d -s SpotlessAudio | grep NOWPLAYING | tail -1 | sed -nE 's/.* title="(.*)" artist=".*/\1/p')
-artist=$(adb logcat -d -s SpotlessAudio | grep NOWPLAYING | tail -1 | sed -nE 's/.* artist="(.*)" explicit=.*/\1/p')
+title=$(adb logcat -d -s ZtunesAudio | grep NOWPLAYING | tail -1 | sed -nE 's/.* title="(.*)" artist=".*/\1/p')
+artist=$(adb logcat -d -s ZtunesAudio | grep NOWPLAYING | tail -1 | sed -nE 's/.* artist="(.*)" explicit=.*/\1/p')
 s=$(session)
 echo "$s" | grep -E "state=PlaybackState|metadata:" | sed 's/^ */      /'
 if echo "$s" | grep -q "state=PLAYING" && echo "$s" | grep -qF "description=$title, $artist" && echo "$s" | grep -q "active=true"; then
@@ -134,7 +134,7 @@ if ! wait_for 6 gone; then
   tid=$(adb shell am stack list | sed -nE "s/.*taskId=([0-9]+): $PKG\\/.*/\\1/p" | head -1)
   [ -n "$tid" ] && adb shell am stack remove "$tid" && echo "      (swipe missed; task $tid removed with am stack remove)"
 fi
-if wait_for 6 gone && adb logcat -d -s SpotlessAudio | grep -q "task removed (playing=true)"; then pass "5 task swiped away (no activity left)"; else fail "5 the task is still there"; fi
+if wait_for 6 gone && adb logcat -d -s ZtunesAudio | grep -q "task removed (playing=true)"; then pass "5 task swiped away (no activity left)"; else fail "5 the task is still there"; fi
 a=$(pos); sleep 10; b=$(pos)
 if gt "$b" "$a" 8; then pass "5 audio continues without the activity: $a -> $b in 10 s"; else fail "5 audio stopped after the swipe: $a -> $b"; fi
 # The media notification is still posted by the foreground service, with its three actions.
@@ -149,13 +149,13 @@ fi
 adb shell cmd statusbar expand-notifications; sleep 2
 xy=""
 for _ in 1 2 3; do
-  adb shell rm -f /sdcard/spotless-ui.xml
-  adb shell uiautomator dump /sdcard/spotless-ui.xml >/dev/null 2>&1
-  xy=$(adb shell cat /sdcard/spotless-ui.xml 2>/dev/null | tr '>' '>\n' | grep -E 'package="com\.android\.systemui"' | grep -E 'content-desc="Pause"' | head -1 |
+  adb shell rm -f /sdcard/ztunes-ui.xml
+  adb shell uiautomator dump /sdcard/ztunes-ui.xml >/dev/null 2>&1
+  xy=$(adb shell cat /sdcard/ztunes-ui.xml 2>/dev/null | tr '>' '>\n' | grep -E 'package="com\.android\.systemui"' | grep -E 'content-desc="Pause"' | head -1 |
        sed -nE 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/p' | awk '{ print int(($1+$3)/2), int(($2+$4)/2) }')
   [ -n "$xy" ] && break
 done
-adb shell rm -f /sdcard/spotless-ui.xml
+adb shell rm -f /sdcard/ztunes-ui.xml
 [ -n "$xy" ] || xy="$((w * 833 / 1000)) $((h * 333 / 1000))"
 adb shell input tap $xy
 if wait_for 8 is_paused; then

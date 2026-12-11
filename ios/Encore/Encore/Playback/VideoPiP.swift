@@ -110,7 +110,7 @@ final class VideoPiP: NSObject {
 
     var possible: Bool { controller?.isPictureInPicturePossible ?? false }
 
-    /// For the simulator check (`notifyutil -p app.spotless.video.pip`): start or stop PiP by hand.
+    /// For the simulator check (`notifyutil -p app.ztunes.video.pip`): start or stop PiP by hand.
     func toggleByHand() {
         guard let c = controller else {
             // No PiP here (the iPhone simulator reports none): run everything but the floating
@@ -226,7 +226,7 @@ extension VideoPiP: AVPictureInPictureSampleBufferPlaybackDelegate {
 final class PipFeeder: @unchecked Sendable {
     var engine: VideoEngine?
     var layer: AVSampleBufferDisplayLayer?
-    private let queue = DispatchQueue(label: "spotless.pip", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "ztunes.pip", qos: .userInitiated)
     private var timer: DispatchSourceTimer?
     private var lastPts: Double?
     private var pool: CVPixelBufferPool?

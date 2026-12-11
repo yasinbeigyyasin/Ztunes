@@ -1483,7 +1483,7 @@ export const libSetPrivateSession = (enabled: boolean) =>
 // migration + export
 export const libMigrateLegacy = (blob: unknown) =>
 	invoke<MigrationReport>('lib_migrate_legacy', { blob });
-/** Writes a zip (library.json + CSV/M3U8/XSPF). No path: ~/Downloads/Spotless Library <date>.zip. */
+/** Writes a zip (library.json + CSV/M3U8/XSPF). No path: ~/Downloads/Ztunes Library <date>.zip. */
 export const libExport = (path?: string) => invoke<ExportReport>('lib_export', { path });
 export const onLibraryChanged = (cb: (scope: LibraryScope) => void): Promise<UnlistenFn> =>
 	listen<{ scope: LibraryScope }>('library-changed', (e) => cb(e.payload.scope));

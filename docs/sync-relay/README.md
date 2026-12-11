@@ -1,4 +1,4 @@
-# Spotless sync relay (for the opena.tech repo)
+# Ztunes sync relay (for the opena.tech repo)
 
 Drop-in files for `~/Projects/opena`, laid out at the paths they go to there. They were written and verified
 (`npm run lint`, `npm run build`, `npm run sync:test`) in a copy of that repo. Nothing has been committed in the
@@ -22,7 +22,7 @@ patch -p1 < <app repo>/docs/sync-relay/legal.tsx.patch
 npm pkg set scripts.sync:test="node scripts/sync-relay-test.mjs"
 npm run sync:test && npm run lint && npm run build
 git add -A src/app/api/sync src/lib/server/sync-relay*.ts scripts/sync-relay-test.mjs src/data/legal.tsx package.json
-git commit -m "Spotless sync relay: encrypted mailbox at /api/sync/<pair>"
+git commit -m "Ztunes sync relay: encrypted mailbox at /api/sync/<pair>"
 ```
 
 ## Deploy (with the owner's go-ahead)

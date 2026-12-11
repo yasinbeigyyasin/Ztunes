@@ -16,7 +16,7 @@ import { getVersion } from '@tauri-apps/api/app';
 /** The kill switch (see the header). */
 export const UPDATER_ENABLED = true;
 
-const RELEASES_URL = 'https://github.com/fjenn/spotless/releases/latest';
+const RELEASES_URL = 'https://github.com/yasinbeigyyasin/Ztunes/releases/latest';
 
 /** The updater plugin's error when Latest's latest.json has no entry for this OS/arch. */
 const NO_BUILD_FOR_PLATFORM = /fallback platforms|were found in the response `platforms`|platform .* was not found/i;
@@ -31,7 +31,7 @@ export const updateState = $state({
 	canInstall: true, // always resolved before `available` is set
 	checking: false, // Settings "Check for updates" is in flight
 	installing: false, // downloading/installing the update
-	// The last "Check for updates" outcome (Settings › About, Spotless › Check for Updates…),
+	// The last "Check for updates" outcome (Settings › About, Ztunes › Check for Updates…),
 	// shown inline under the row. `available` puts Install beside it.
 	result: null as { message: string; error: boolean; available: boolean } | null
 });

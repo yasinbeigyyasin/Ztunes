@@ -4,7 +4,7 @@
 @import "@fontsource-variable/figtree";
 
 /* ============================================================================================
-   Spotless design system: one Spotify-dark token set (docs/spotify-spec/theme.css + tokens.json).
+   Ztunes design system: one Spotify-dark token set (docs/spotify-spec/theme.css + tokens.json).
    There are no themes and no light mode. `<html class="dark">` is fixed in app.html.
 
    Two vocabularies resolve to the same values:
@@ -92,15 +92,15 @@
 	--color-on-accent: #000000;
 
 	/* ---------- Colour: accent & status ---------- */
-	/* Spotless brand pink (scripts/brand/final.py PINK) — the ONE accent; everything else references
-	   these. Hover = 12% toward white, press = 12% toward black. Black text sits on it (≈5.9:1;
-	   white would be ≈3.6:1). As text on #121212 the base is ≈5.3:1, but on raised surfaces
-	   (#1f1f1f/#282828) it drops toward 4:1, so words in the accent use --color-accent-text. */
-	--color-accent: #ff2d7a;
-	--color-accent-hover: #ff468a;
-	--color-accent-press: #e0286b;
-	--color-accent-text: #ff4f8f;
-	--color-accent-tile: #5a0e30;
+	/* Ztunes brand red (#FE3535, scripts/brand/final.py RED) — the ONE accent; everything else
+	   references these. Hover = 12% toward white, press = 12% toward black. Black text sits on it
+	   (≈5.8:1; white would be ≈3.6:1). As text on #121212 the base is ≈5.1:1, but on raised
+	   surfaces (#1f1f1f/#282828) it drops toward 4:1, so words in the accent use --color-accent-text. */
+	--color-accent: #fe3535;
+	--color-accent-hover: #ff4d4d;
+	--color-accent-press: #d82d2d;
+	--color-accent-text: #ff5d5d;
+	--color-accent-tile: #591313;
 	--color-negative: #ed2c3f;
 	--color-warning: #ffa42b;
 	--color-announcement: #1278f2;

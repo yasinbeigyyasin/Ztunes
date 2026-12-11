@@ -1,13 +1,13 @@
-//! Turning a Google sign-in webview into a Spotless sign-in (context/15 Path A).
+//! Turning a Google sign-in webview into a Ztunes sign-in (context/15 Path A).
 //!
 //! The platform opens the webview and knows how to read its cookie jar; this module watches that
-//! jar until Google has handed it a YouTube session (a `SAPISID` cookie), then signs Spotless in
+//! jar until Google has handed it a YouTube session (a `SAPISID` cookie), then signs Ztunes in
 //! with it through the same [`AppState::sign_in`] every other path uses.
 //!
 //! It polls on a timer instead of waiting for "music.youtube.com finished loading": Google can set
 //! the cookies a while after that page loads, and YouTube Music navigates client-side, so no
 //! further load event comes. Page loads only wake the poll early. A Mac that relied on the load
-//! event alone sat on a logged-in YouTube Music page with Spotless still signed out.
+//! event alone sat on a logged-in YouTube Music page with Ztunes still signed out.
 
 use std::future::Future;
 use std::time::Duration;

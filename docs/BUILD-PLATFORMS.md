@@ -151,12 +151,12 @@ cargo tauri build --bundles deb   # → target/release/bundle/deb/limusic_*.deb
    cd ui && pnpm build && cd ..
    cargo tauri build          # → target/release/bundle/{macos,dmg}/limusic.{app,dmg}
    ```
-> **Spotless:** `scripts/release-mac.sh` runs steps 4-7 below end to end (universal release
+> **Ztunes:** `scripts/release-mac.sh` runs steps 4-7 below end to end (universal release
 > build, dylib bundling, rpath cleanup, Homebrew/duplicate-rpath guards, signing, DMG, updater
-> tarball + signature + latest.json) and writes `Spotless.app`, `Spotless-<version>.dmg` and the
+> tarball + signature + latest.json) and writes `Ztunes.app`, `Ztunes-<version>.dmg` and the
 > updater files to `../dist/` next to the repo. Developer ID signing and notarization are
 > switched on with `SIGN_IDENTITY` / `NOTARY_PROFILE` (see the script header). The app bundle is
-> `Spotless.app`, not `limusic.app`. Published releases are built by the same script in GitHub
+> `Ztunes.app`, not `limusic.app`. Published releases are built by the same script in GitHub
 > Actions on a tag push; see [RELEASING.md](RELEASING.md).
 
 5. **Bundle the dylibs, all of them.** What comes out of step 4 runs on *your* machine

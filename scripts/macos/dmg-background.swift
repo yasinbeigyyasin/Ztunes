@@ -62,8 +62,8 @@ func render(scale: CGFloat, to path: String) {
     }
     c.fillPath()
 
-    text(c, "Drag Spotless to Applications", size: 17, weight: .semibold, color: .white, centerX: W / 2, baselineFromTop: 318)
-    text(c, "or just open it, and Spotless installs itself", size: 12.5, weight: .regular,
+    text(c, "Drag Ztunes to Applications", size: 17, weight: .semibold, color: .white, centerX: W / 2, baselineFromTop: 318)
+    text(c, "or just open it, and Ztunes installs itself", size: 12.5, weight: .regular,
          color: NSColor(white: 1, alpha: 0.5), centerX: W / 2, baselineFromTop: 341)
 
     let img = c.makeImage()!

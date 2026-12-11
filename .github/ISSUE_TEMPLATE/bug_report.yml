@@ -24,7 +24,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Which version of Spotless?
+      label: Which version of Ztunes?
       description: Settings, About tab. Skip this if you cannot find it.
       placeholder: "1.0.0"
 
@@ -43,5 +43,5 @@ body:
       label: Anything else?
       description: >
         All optional, whatever you have. A screenshot or a screen recording, your
-        macOS or iOS version, how you installed Spotless, or anything the app printed in a
+        macOS or iOS version, how you installed Ztunes, or anything the app printed in a
         terminal. Drag images straight into this box.

@@ -1,7 +1,7 @@
 # Android parity with the iPhone app
 
 Audit of 2026-12-03: every Swift file in `ios/Encore/Encore` against its Kotlin twin in
-`android/app/src/main/java/app/spotless` (top to bottom: models, core calls, stores, views,
+`android/app/src/main/java/app/ztunes` (top to bottom: models, core calls, stores, views,
 strings, numbers, behaviour), plus the git log of `ios/` since the Android port (2026-11-27).
 
 iPhone changes after the port, all already on Android before this audit:
@@ -36,11 +36,11 @@ lives in `CoreClient.kt`, `RealCoreClient.kt`, `Stores.kt` and `MockCoreClient+E
 | shell/NowPlaying.kt, MiniPlayer.kt | `.symbolEffect` bounce/replace on the like icon | | left: no effect on iPhone either (Phosphor images are not SF Symbols) |
 | shell, components | accessibility hints ("Opens Now Playing…") | | OS limitation: Android has no hint property; labels and actions are there |
 | components/Downloads.kt | download arrow in `.heavy`/`.black` weight | | left: needs heavier icon assets; regular/bold Phosphor used |
-| components/Share.kt | "Link copied" toast after the system Copy | | OS limitation: Android's share sheet doesn't report its Copy; "Copy Spotless link" toasts |
+| components/Share.kt | "Link copied" toast after the system Copy | | OS limitation: Android's share sheet doesn't report its Copy; "Copy Ztunes link" toasts |
 | app/DeviceSyncStore.kt | Bonjour `local.` domain, Local Network permission denial | | OS limitation: iOS-only permission; Android uses NSD |
 | playback/* | MPNowPlayingInfoCenter, AVPictureInPicture, AirPlay picker | MediaSession + notification, Android PiP, output switcher | platform equivalents in place |
 
-## Checks (emulator `spotless-ui`, Android 16, debug build over the real core)
+## Checks (emulator `ztunes-ui`, Android 16, debug build over the real core)
 
 - `scripts/verify-android-playback.sh`: plays, background 30 s, media keys, media session, task
   swiped away, notification pause: ALL PASS.

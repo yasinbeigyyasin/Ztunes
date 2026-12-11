@@ -2,10 +2,10 @@
 //!
 //! - The group key is 32 random bytes made by the first device and handed to each joining device
 //!   inside the PAKE-protected pairing channel. It never leaves the devices (Keychain).
-//! - Every message is XChaCha20-Poly1305 under `HKDF-SHA256(group key, "spotless-sync v1 enc")`
+//! - Every message is XChaCha20-Poly1305 under `HKDF-SHA256(group key, "ztunes-sync v1 enc")`
 //!   with a random 24-byte nonce, and the pair id, the sender and the message kind as associated
 //!   data, so a box can't be replayed under another sender or kind without failing to open.
-//! - The relay authenticates a device with `HKDF(group key, "spotless-sync v1 relay")`, which
+//! - The relay authenticates a device with `HKDF(group key, "ztunes-sync v1 relay")`, which
 //!   proves membership without revealing the encryption key.
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
@@ -36,7 +36,7 @@ pub fn unhex(s: &str) -> Option<Vec<u8>> {
 }
 
 pub fn derive(secret: &[u8], info: &str) -> [u8; 32] {
-    let hk = Hkdf::<Sha256>::new(Some(b"spotless-sync"), secret);
+    let hk = Hkdf::<Sha256>::new(Some(b"ztunes-sync"), secret);
     let mut out = [0u8; 32];
     hk.expand(info.as_bytes(), &mut out).expect("32 bytes is a valid HKDF length");
     out
@@ -54,7 +54,7 @@ pub struct BoxKey([u8; 32]);
 impl BoxKey {
     /// The group's message key.
     pub fn for_group(group_key: &[u8]) -> Self {
-        Self(derive(group_key, "spotless-sync v1 enc"))
+        Self(derive(group_key, "ztunes-sync v1 enc"))
     }
 
     pub fn raw(key: [u8; 32]) -> Self {
@@ -88,13 +88,13 @@ impl BoxKey {
 
 /// The relay's bearer token for a group (64 hex chars).
 pub fn relay_token(group_key: &[u8]) -> String {
-    hex(&derive(group_key, "spotless-sync v1 relay"))
+    hex(&derive(group_key, "ztunes-sync v1 relay"))
 }
 
 /// A short public tag for mDNS so a device finds its own group's peers without publishing the
 /// pair id (8 hex chars).
 pub fn lan_tag(group_key: &[u8]) -> String {
-    hex(&derive(group_key, "spotless-sync v1 lan")[..4])
+    hex(&derive(group_key, "ztunes-sync v1 lan")[..4])
 }
 
 pub fn b64(b: &[u8]) -> String {
@@ -136,7 +136,7 @@ mod tests {
         let g = [1u8; 32];
         assert_eq!(relay_token(&g), relay_token(&g));
         assert_eq!(relay_token(&g).len(), 64);
-        assert_ne!(relay_token(&g), hex(&derive(&g, "spotless-sync v1 enc")));
+        assert_ne!(relay_token(&g), hex(&derive(&g, "ztunes-sync v1 enc")));
         assert_eq!(unhex(&hex(&[0, 1, 254, 255])).unwrap(), vec![0, 1, 254, 255]);
         assert!(same(b"abc", b"abc") && !same(b"abc", b"abd") && !same(b"ab", b"abc"));
     }

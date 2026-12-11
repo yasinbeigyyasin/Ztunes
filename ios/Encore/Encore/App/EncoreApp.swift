@@ -1,4 +1,4 @@
-// Spotless (working name Encore) for iPhone, on the shared Rust core (`RealCoreClient` over UniFFI). Launch arguments:
+// Ztunes (working name Encore) for iPhone, on the shared Rust core (`RealCoreClient` over UniFFI). Launch arguments:
 //   -mock                 the devmock-fixture core (UI tests, snapshots; no network, no audio). Debug builds only.
 //   -coreFail             Debug builds: the core "fails to start", for the error screen's UI test
 //   -fail <a,b|*>         with -mock: those store actions fail (`CoreFaults`), for the revert-and-toast tests
@@ -27,7 +27,7 @@ struct EncoreApp: App {
 }
 
 /// stream: pod-fixes. The launch screen's own picture as the first SwiftUI frame: Info.plist's
-/// `UILaunchScreen` (the `LaunchBackground` colour, the `LaunchMark2` image at its 120 pt size,
+/// `UILaunchScreen` (the `LaunchBackground` colour, the `LaunchMark3` image at its 120 pt size,
 /// centred in the safe area), faded out once the UI under it is up. The hand-off is then a fade,
 /// not a cut to a different picture.
 private struct LaunchCover: View {
@@ -36,7 +36,7 @@ private struct LaunchCover: View {
         if shown {
             ZStack {
                 Color("LaunchBackground").ignoresSafeArea()
-                Image("LaunchMark2")
+                Image("LaunchMark3")
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -67,11 +67,11 @@ private struct AppRoot: View {
                 let env = ProcessInfo.processInfo.environment
                 if UserDefaults.standard.string(forKey: "deeplink") == nil, env["XCTestConfigurationFilePath"] == nil,
                    !ProcessInfo.processInfo.arguments.contains("-uitest"), await app.shouldOfferImport() {
-                    app.devices.welcomePending = true // "Using Spotless on your Mac too?" once the import closes
+                    app.devices.welcomePending = true // "Using Ztunes on your Mac too?" once the import closes
                     app.importOpen = true
                 }
                 // `-deeplink encore://…` launch argument: screenshots and UI tests reach a screen
-                // without the system "Open in Spotless?" prompt that `simctl openurl` triggers.
+                // without the system "Open in Ztunes?" prompt that `simctl openurl` triggers.
                 if let link = UserDefaults.standard.string(forKey: "deeplink") {
                     for part in link.components(separatedBy: " ") {
                         if let u = URL(string: part) { app.router.handle(u, app: app); try? await Task.sleep(nanoseconds: 700_000_000) }
@@ -187,7 +187,7 @@ struct CoreStartFailedView: View {
             Spacer()
             Icon(name: "info", fill: true, size: 56).foregroundStyle(Palette.subdued)
                 .padding(.bottom, Space.s)
-            Text("Spotless couldn't start").font(Typo.font(22, .bold)).multilineTextAlignment(.center)
+            Text("Ztunes couldn't start").font(Typo.font(22, .bold)).multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("core-failed-title")
             Text("Your library couldn't be opened. Try again. If it keeps happening, send the diagnostics so we can fix it.")
@@ -208,8 +208,8 @@ struct CoreStartFailedView: View {
             .disabled(retrying)
             .padding(.top, Space.l)
             .accessibilityIdentifier("core-retry")
-            ShareLink(item: Diagnostics.write(failure), subject: Text("Spotless diagnostics"),
-                      message: Text("Spotless couldn't start on my iPhone.")) {
+            ShareLink(item: Diagnostics.write(failure), subject: Text("Ztunes diagnostics"),
+                      message: Text("Ztunes couldn't start on my iPhone.")) {
                 Text("Send diagnostics").font(Typo.font(15, .bold)).foregroundStyle(Palette.text)
                     .padding(.horizontal, 24).frame(height: 44).overlay(Capsule().stroke(Palette.dim))
             }
@@ -245,7 +245,7 @@ enum Diagnostics {
         let version = "\(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
         let os = ProcessInfo.processInfo.operatingSystemVersionString
         var lines = [
-            "Spotless diagnostics",
+            "Ztunes diagnostics",
             "App: \(version)",
             "iOS: \(os)",
             "When: \(ISO8601DateFormatter().string(from: failure.at))",

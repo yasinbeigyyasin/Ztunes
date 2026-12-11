@@ -1430,7 +1430,7 @@ mod live {
     #[tokio::test(flavor = "multi_thread")]
     #[ignore = "hits live YouTube Music and iTunes"]
     async fn queen_dropdown_and_songs() {
-        let dir = std::env::temp_dir().join(format!("spotless-search-dropdown-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ztunes-search-dropdown-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let host: Arc<dyn crate::host::Host> = Arc::new(crate::host::NullHost(dir.clone()));
         let st = crate::boot::start_core(host).map_err(|e| e.to_string()).unwrap().state.clone();
@@ -1467,7 +1467,7 @@ mod live {
     #[tokio::test(flavor = "multi_thread")]
     #[ignore = "hits live YouTube Music and iTunes"]
     async fn pop_diagnosis() {
-        let dir = std::env::temp_dir().join(format!("spotless-search-pop-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ztunes-search-pop-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let host: Arc<dyn crate::host::Host> = Arc::new(crate::host::NullHost(dir.clone()));
         let st = crate::boot::start_core(host).map_err(|e| e.to_string()).unwrap().state.clone();
@@ -1523,7 +1523,7 @@ mod live {
     #[tokio::test(flavor = "multi_thread")]
     #[ignore = "hits live YouTube Music and iTunes"]
     async fn episode_results_route_as_episodes() {
-        let dir = std::env::temp_dir().join(format!("spotless-search-ep-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ztunes-search-ep-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let host: Arc<dyn crate::host::Host> = Arc::new(crate::host::NullHost(dir.clone()));
         let st = crate::boot::start_core(host).map_err(|e| e.to_string()).unwrap().state.clone();
@@ -1563,7 +1563,7 @@ mod live {
     #[tokio::test(flavor = "multi_thread")]
     #[ignore = "hits live YouTube Music and iTunes"]
     async fn overview_pages_and_fallbacks() {
-        let dir = std::env::temp_dir().join(format!("spotless-search2-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ztunes-search2-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let host: Arc<dyn crate::host::Host> = Arc::new(crate::host::NullHost(dir.clone()));
         let booted = crate::boot::start_core(host).map_err(|e| e.to_string()).unwrap();

@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "app.spotless.core.ffi"
+    namespace = "app.ztunes.core.ffi"
     compileSdk = 35
 
     defaultConfig {

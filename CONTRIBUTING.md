@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for wanting to help. Spotless is a small project, so this is short.
+Thanks for wanting to help. Ztunes is a small project, so this is short.
 
 ## Before you start
 
@@ -71,6 +71,6 @@ A failure there usually means YouTube changed something, not that your patch is 
 
 ## A note on scope
 
-Spotless talks to YouTube's private API and breaks whenever YouTube changes something. Anything
+Ztunes talks to YouTube's private API and breaks whenever YouTube changes something. Anything
 extraction-related has to stay updatable (client versions in config, not hard-coded) and degrade
 gracefully when a step fails.

@@ -1,4 +1,4 @@
-"""The DMG's volume icon: the app icon with a download badge, so "Spotless Installer" on the desktop
+"""The DMG's volume icon: the app icon with a download badge, so "Ztunes Installer" on the desktop
 never looks like the app itself. Run: python3 scripts/brand/make-installer-icon.py (needs Pillow);
 writes scripts/macos/installer-icon.icns."""
 import os, subprocess, sys, tempfile

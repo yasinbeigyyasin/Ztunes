@@ -1,5 +1,5 @@
 /**
- * Spotless device sync relay: an encrypted mailbox per paired group of devices.
+ * Ztunes device sync relay: an encrypted mailbox per paired group of devices.
  *
  * The apps encrypt every batch end to end (XChaCha20-Poly1305, key known only to the devices), so
  * this only ever handles opaque `box` strings under a random 128-bit pair id. A device proves it
@@ -11,7 +11,7 @@
  *   DELETE /api/sync/<pair>                                 -> {ok}
  *
  * Nothing here logs tokens, boxes or IP addresses. The client in the app is
- * crates/core/src/sync/relay.rs in the Spotless repo.
+ * crates/core/src/sync/relay.rs in the Ztunes repo.
  */
 import { createHash, timingSafeEqual } from "node:crypto";
 import { clientKey, limited } from "./rate-limit";

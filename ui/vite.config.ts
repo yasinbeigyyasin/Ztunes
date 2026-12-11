@@ -21,7 +21,7 @@ export default defineConfig({
 			}
 		},
 		// stream: perf — each phosphor-svelte icon is a component carrying all six weights' paths, and
-		// ~230 KB of them loaded at startup. Spotless only draws regular, fill and bold (kit/Icon.svelte,
+		// ~230 KB of them loaded at startup. Ztunes only draws regular, fill and bold (kit/Icon.svelte,
 		// ui-kit.md rule 4), so the light / thin / duotone branches are cut before compiling: about
 		// half of every icon. A cut weight falls through to the component's "unsupported" branch.
 		{

@@ -1,4 +1,4 @@
-// Spotless audio stream: reactive state for the equalizer, volume levelling, crossfade, output
+// Ztunes audio stream: reactive state for the equalizer, volume levelling, crossfade, output
 // device and sleep timer. State and actions only; the UI stream builds the screens:
 //   Settings > Playback: crossfade slider (0–12 s), "Normalize volume" + Volume level,
 //   Settings > Audio quality / Equalizer: EqGraph.svelte + preset menu + switch,

@@ -209,7 +209,7 @@ jobs:
           APP=$!
           alive=1
           for i in $(seq 1 20); do sleep 1; kill -0 $APP 2>/dev/null || { alive=0; break; }; done
-          WID="$(xdotool search --onlyvisible --name '^Spotless$' 2>/dev/null | head -1)"
+          WID="$(xdotool search --onlyvisible --name '^Ztunes$' 2>/dev/null | head -1)"
           if [ -n "$WID" ]; then
             xdotool windowmove "$WID" 0 0 windowsize "$WID" 1280 832 2>/dev/null; sleep 2
             import -window "$WID" smoke/window.png
@@ -217,7 +217,7 @@ jobs:
           import -window root smoke/screen.png
           if [ $alive = 1 ] && kill -0 $APP 2>/dev/null; then echo ALIVE > smoke/status; else echo DIED > smoke/status; fi
           kill $APP 2>/dev/null; sleep 2
-          pkill -x spotless 2>/dev/null || true
+          pkill -x ztunes 2>/dev/null || true
           exit 0
           SMOKE
           dbus-run-session -- bash "$RUNNER_TEMP/smoke.sh" "$PWD/$APPIMAGE" || true
@@ -292,21 +292,21 @@ jobs:
           set -euo pipefail
           retry() { local n="$1"; shift; local i; for ((i = 1; i <= n; i++)); do "$@" && return 0; echo "::warning::attempt $i/$n failed: $*" >&2; sleep $((i * 10)); done; return 1; }
 
-          # Stable, version-free names, like Spotless.dmg: the website can link releases/latest/download/<name>.
+          # Stable, version-free names, like Ztunes.dmg: the website can link releases/latest/download/<name>.
           B=target/release/bundle
           mkdir -p dist
-          cp "$(ls $B/appimage/*.AppImage | head -1)" dist/Spotless.AppImage
-          cp "$(ls $B/appimage/*.AppImage.sig | head -1)" dist/Spotless.AppImage.sig \
+          cp "$(ls $B/appimage/*.AppImage | head -1)" dist/Ztunes.AppImage
+          cp "$(ls $B/appimage/*.AppImage.sig | head -1)" dist/Ztunes.AppImage.sig \
             || { echo "::error::no updater signature next to the AppImage"; exit 1; }
-          ASSETS=(dist/Spotless.AppImage dist/Spotless.AppImage.sig)
-          if [ "$DEB_OK" = success ]; then cp "$(ls $B/deb/*.deb | head -1)" dist/Spotless_amd64.deb; ASSETS+=(dist/Spotless_amd64.deb)
+          ASSETS=(dist/Ztunes.AppImage dist/Ztunes.AppImage.sig)
+          if [ "$DEB_OK" = success ]; then cp "$(ls $B/deb/*.deb | head -1)" dist/Ztunes_amd64.deb; ASSETS+=(dist/Ztunes_amd64.deb)
           else echo "::warning::the deb failed its install check and is not attached"; fi
-          if ls $B/rpm/*.rpm >/dev/null 2>&1; then cp "$(ls $B/rpm/*.rpm | head -1)" dist/Spotless.x86_64.rpm; ASSETS+=(dist/Spotless.x86_64.rpm); fi
+          if ls $B/rpm/*.rpm >/dev/null 2>&1; then cp "$(ls $B/rpm/*.rpm | head -1)" dist/Ztunes.x86_64.rpm; ASSETS+=(dist/Ztunes.x86_64.rpm); fi
 
           retry 5 gh release upload "$TAG" "${ASSETS[@]}" --clobber
 
-          URL="https://github.com/$GH_REPO/releases/download/$TAG/Spotless.AppImage"
-          SIG="$(cat dist/Spotless.AppImage.sig)"
+          URL="https://github.com/$GH_REPO/releases/download/$TAG/Ztunes.AppImage"
+          SIG="$(cat dist/Ztunes.AppImage.sig)"
           for attempt in 1 2 3 4 5; do
             rm -rf manifest && retry 3 gh release download "$TAG" --pattern latest.json --dir manifest
             [ "$(jq -r .version manifest/latest.json)" = "$VERSION" ] \

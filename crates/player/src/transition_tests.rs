@@ -433,14 +433,14 @@ fn clock_reads_follow_the_wall_clock_at_any_tempo() {
 /// answering mid-file, like a dead or crawling link), a seek must not leave the sound stuck behind
 /// it: the player drops the picture and plays on (video.rs `watch`), and says so (VideoDropped).
 ///
-/// Needs a real video file: `SPOTLESS_TEST_VIDEO=<mp4>` (the E2E workflow makes one with ffmpeg on
+/// Needs a real video file: `ZTUNES_TEST_VIDEO=<mp4>` (the E2E workflow makes one with ffmpeg on
 /// Windows and Linux, the platforms where mpv draws the picture). Skipped without it.
 #[test]
 fn a_dead_picture_stream_never_stops_the_sound_after_a_seek() {
     use std::io::{Read, Write};
     use std::sync::atomic::AtomicBool;
-    let Some(video) = std::env::var_os("SPOTLESS_TEST_VIDEO") else {
-        eprintln!("skipped: set SPOTLESS_TEST_VIDEO to an mp4 to run this");
+    let Some(video) = std::env::var_os("ZTUNES_TEST_VIDEO") else {
+        eprintln!("skipped: set ZTUNES_TEST_VIDEO to an mp4 to run this");
         return;
     };
     let bytes = Arc::new(std::fs::read(video).unwrap());

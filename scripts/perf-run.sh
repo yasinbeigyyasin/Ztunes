@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Dev-only performance run (stream: perf, docs/streams/perf.md).
-#   scripts/perf-run.sh <Spotless.app> <startup|full> <profile dir> <out prefix>
+#   scripts/perf-run.sh <Ztunes.app> <startup|full> <profile dir> <out prefix>
 # Launches the bundled binary with an isolated profile (LIMUSIC_MULTI=1 HOME=<profile dir>, so the
-# owner's profile and any running Spotless are untouched) and ENCORE_PERF=<mode>, which makes the UI
+# owner's profile and any running Ztunes are untouched) and ENCORE_PERF=<mode>, which makes the UI
 # run ui/src/lib/perfprobe.ts and quit when done. Meanwhile it samples RSS and CPU time of the app
 # and of the WebKit processes it is responsible for (perf-sample.py), once a second, into <out>.samples.tsv; the
 # `perf:` lines of the log go to <out>.perf.log. scripts/perf-report.py turns both into numbers.

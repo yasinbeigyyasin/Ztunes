@@ -1,4 +1,4 @@
-// UI preferences that are not colours. Spotless has exactly one look (the Spotify-dark token set in
+// UI preferences that are not colours. Ztunes has exactly one look (the Spotify-dark token set in
 // routes/layout.css), so the old theme presets, custom accent/font layer, Matugen seed and the
 // "adapt colours to artwork" document tint are gone. What stays is `appearance`: a handful of
 // behaviour toggles the kept leaf components read (lyrics animation, now-playing options).

@@ -59,7 +59,7 @@ final class StreamQuality {
                 StreamQuality.shared.apply()
             }
         }
-        m.start(queue: DispatchQueue(label: "spotless.stream-quality"))
+        m.start(queue: DispatchQueue(label: "ztunes.stream-quality"))
         monitor = m
     }
 

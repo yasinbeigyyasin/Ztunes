@@ -1,7 +1,7 @@
 import { handleSync } from "@/lib/server/sync-relay";
 import { syncStore } from "@/lib/server/sync-relay-store";
 
-// Spotless device sync mailbox (src/lib/server/sync-relay.ts). Request-time only: every handler reads
+// Ztunes device sync mailbox (src/lib/server/sync-relay.ts). Request-time only: every handler reads
 // the request, so nothing here is prerendered or cached.
 
 type Ctx = { params: Promise<{ pairId: string }> };

@@ -1,5 +1,5 @@
-//! The rename from the working name Encore to Spotless changed the bundle id from
-//! `app.encore.desktop` to `app.spotless.desktop`, and every per-app folder macOS and Tauri hand
+//! The rename from the working name Encore to Ztunes changed the bundle id from
+//! `app.encore.desktop` to `app.ztunes.desktop`, and every per-app folder macOS and Tauri hand
 //! out is named after the bundle id. So at launch, before anything opens a file in them, each
 //! folder that exists under the old id and not yet under the new one is moved over:
 //!
@@ -146,11 +146,11 @@ pub fn rewrite_paths(db: &encore_core::db::Db, old_dir: &Path, new_dir: &Path) -
 mod tests {
     use super::*;
 
-    const NEW: &str = "app.spotless.desktop";
+    const NEW: &str = "app.ztunes.desktop";
 
     fn scratch(name: &str) -> PathBuf {
         let d =
-            std::env::temp_dir().join(format!("spotless-migrate-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("ztunes-migrate-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d

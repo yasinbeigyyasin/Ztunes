@@ -30,7 +30,7 @@ $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
 function Await($op, [Type]$t) { $m = $asTask.MakeGenericMethod($t); $task = $m.Invoke($null, @($op)); $task.Wait(-1) | Out-Null; $task.Result }
 [void][Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
 $mgr = Await ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
-$s = $mgr.GetSessions() | Where-Object { $_.SourceAppUserModelId -match 'spotless' } | Select-Object -First 1
+$s = $mgr.GetSessions() | Where-Object { $_.SourceAppUserModelId -match 'ztunes' } | Select-Object -First 1
 if (-not $s) { $s = $mgr.GetCurrentSession() }
 `;
 
@@ -85,16 +85,16 @@ export function openUrl(url) {
 	if (r.code !== 0) throw new Error(`opening ${url} failed: ${r.err || r.out}`);
 }
 
-/** Which program the OS opens spotless:// links with (registry / xdg-mime). */
+/** Which program the OS opens ztunes:// links with (registry / xdg-mime). */
 export function urlHandler() {
 	if (IS_WIN) {
 		try {
-			return ps(`(Get-ItemProperty 'Registry::HKEY_CURRENT_USER\\Software\\Classes\\spotless\\shell\\open\\command' -ErrorAction Stop).'(default)'`);
+			return ps(`(Get-ItemProperty 'Registry::HKEY_CURRENT_USER\\Software\\Classes\\ztunes\\shell\\open\\command' -ErrorAction Stop).'(default)'`);
 		} catch {
-			return ps(`(Get-ItemProperty 'Registry::HKEY_CLASSES_ROOT\\spotless\\shell\\open\\command' -ErrorAction SilentlyContinue).'(default)'`);
+			return ps(`(Get-ItemProperty 'Registry::HKEY_CLASSES_ROOT\\ztunes\\shell\\open\\command' -ErrorAction SilentlyContinue).'(default)'`);
 		}
 	}
-	return sh('xdg-mime', ['query', 'default', 'x-scheme-handler/spotless']).out;
+	return sh('xdg-mime', ['query', 'default', 'x-scheme-handler/ztunes']).out;
 }
 
 // ── Tray ───────────────────────────────────────────────────────────────────────────────────────
@@ -107,16 +107,16 @@ Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 $root = [System.Windows.Automation.AutomationElement]::RootElement
 $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
 $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
-$hit = @(); foreach ($e in $all) { if ($e.Current.Name -match 'Spotless') { $hit += $e.Current.Name } }
+$hit = @(); foreach ($e in $all) { if ($e.Current.Name -match 'Ztunes') { $hit += $e.Current.Name } }
 if (-not $hit) {
   # Windows 11 keeps new tray icons behind the "Show hidden icons" chevron: open it and look again.
   foreach ($e in $all) { if ($e.Current.Name -match 'hidden icons') { try { $e.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle() } catch { try { $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch {} } } }
   Start-Sleep -Milliseconds 1500
   $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
-  foreach ($e in $all) { if ($e.Current.Name -match 'Spotless') { $hit += $e.Current.Name } }
+  foreach ($e in $all) { if ($e.Current.Name -match 'Ztunes') { $hit += $e.Current.Name } }
 }
 # What Explorer records for every tray icon it has shown (Windows 11): proof of registration.
-$reg = Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' -ErrorAction SilentlyContinue | Get-ItemProperty | Where-Object { $_.ExecutablePath -match 'Spotless' } | Select-Object -First 1 -ExpandProperty ExecutablePath
+$reg = Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' -ErrorAction SilentlyContinue | Get-ItemProperty | Where-Object { $_.ExecutablePath -match 'Ztunes' } | Select-Object -First 1 -ExpandProperty ExecutablePath
 @{ hit = @($hit); reg = $reg } | ConvertTo-Json -Compress`);
 		const o = out ? JSON.parse(out) : { hit: [], reg: null };
 		const names = [].concat(o.hit ?? []).filter(Boolean);
@@ -154,11 +154,11 @@ Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 $root = [System.Windows.Automation.AutomationElement]::RootElement
 $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
 $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
-$e = $all | Where-Object { $_.Current.Name -match 'Spotless' } | Select-Object -First 1
+$e = $all | Where-Object { $_.Current.Name -match 'Ztunes' } | Select-Object -First 1
 if (-not $e) {
   foreach ($c in $all) { if ($c.Current.Name -match 'hidden icons') { try { $c.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle() } catch { try { $c.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch {} } } }
   Start-Sleep -Milliseconds 1500
-  $e = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond) | Where-Object { $_.Current.Name -match 'Spotless' } | Select-Object -First 1
+  $e = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond) | Where-Object { $_.Current.Name -match 'Ztunes' } | Select-Object -First 1
 }
 if (-not $e) { throw 'tray button not found' }
 $p = $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern); $p.Invoke()`);
@@ -171,7 +171,7 @@ export function logFiles() {
 		: [path.join(os.homedir(), '.local/share'), path.join(os.homedir(), '.config'), path.join(os.homedir(), '.cache')];
 	const out = [];
 	for (const r of roots) {
-		for (const d of ['app.spotless.desktop', 'Spotless', 'spotless']) {
+		for (const d of ['app.ztunes.desktop', 'Ztunes', 'ztunes']) {
 			const dir = path.join(r, d);
 			if (!fs.existsSync(dir)) continue;
 			for (const f of fs.readdirSync(dir)) if (f.endsWith('.log')) out.push(path.join(dir, f));
@@ -214,5 +214,5 @@ export async function launchAgain() {
 	const { spawn } = await import('node:child_process');
 	const env = { ...process.env };
 	delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
-	spawn(process.env.SPOTLESS_APP, [], { detached: true, stdio: 'ignore', env }).unref();
+	spawn(process.env.ZTUNES_APP, [], { detached: true, stdio: 'ignore', env }).unref();
 }

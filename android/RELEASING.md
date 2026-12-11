@@ -1,4 +1,4 @@
-# Releasing Spotless for Android
+# Releasing Ztunes for Android
 
 The Android APKs ride on the same release as the Mac, Windows and Linux builds
 ([docs/RELEASING.md](../docs/RELEASING.md)): pushing the `v<version>` tag starts
@@ -7,11 +7,11 @@ builds in parallel, waits for the Mac job to publish the release, and attaches:
 
 | Asset | What it is for |
 |---|---|
-| `Spotless-android.apk` | the universal APK under a fixed name; the website links to `releases/latest/download/Spotless-android.apk` |
-| `Spotless-<version>-android-arm64.apk` | arm64-v8a: every current phone (61 MB) |
-| `Spotless-<version>-android-armv7.apk` | armeabi-v7a: old 32-bit phones |
-| `Spotless-<version>-android-x86_64.apk` | emulators, Chromebooks |
-| `Spotless-<version>-android-universal.apk` | all three ABIs in one file |
+| `Ztunes-android.apk` | the universal APK under a fixed name; the website links to `releases/latest/download/Ztunes-android.apk` |
+| `Ztunes-<version>-android-arm64.apk` | arm64-v8a: every current phone (61 MB) |
+| `Ztunes-<version>-android-armv7.apk` | armeabi-v7a: old 32-bit phones |
+| `Ztunes-<version>-android-x86_64.apk` | emulators, Chromebooks |
+| `Ztunes-<version>-android-universal.apk` | all three ABIs in one file |
 
 and rewrites `SHA256SUMS` to include them. Nothing Android-specific to do per release: bump the
 version as for every platform, publish the snapshot, push the tag.
@@ -28,8 +28,8 @@ the label itself is not ordered, only its number.
 
 ## The signing key
 
-Every release is signed with one key: `~/.android-keys/spotless-release.jks` (RSA 4096, alias
-`spotless`, valid until 2054), passwords in `~/.android-keys/spotless-release.properties`. Both
+Every release is signed with one key: `~/.android-keys/ztunes-release.jks` (RSA 4096, alias
+`ztunes`, valid until 2054), passwords in `~/.android-keys/ztunes-release.properties`. Both
 are outside every repo and must never be committed.
 
 **Back the two files up** (password manager attachment plus an offline copy). Android refuses an
@@ -42,18 +42,18 @@ Certificate SHA-256 (public; `scripts/ci/android-dist.sh` checks every release A
 ### Repository secrets (one time)
 
 ```bash
-set -a; . ~/.android-keys/spotless-release.properties; set +a
-base64 -i "$ANDROID_KEYSTORE_FILE" | gh secret set ANDROID_KEYSTORE --repo fjenn/spotless
-gh secret set ANDROID_KEYSTORE_PASSWORD --repo fjenn/spotless --body "$ANDROID_KEYSTORE_PASSWORD"
-gh secret set ANDROID_KEY_ALIAS         --repo fjenn/spotless --body "$ANDROID_KEY_ALIAS"
-gh secret set ANDROID_KEY_PASSWORD      --repo fjenn/spotless --body "$ANDROID_KEY_PASSWORD"
+set -a; . ~/.android-keys/ztunes-release.properties; set +a
+base64 -i "$ANDROID_KEYSTORE_FILE" | gh secret set ANDROID_KEYSTORE --repo yasinbeigyyasin/Ztunes
+gh secret set ANDROID_KEYSTORE_PASSWORD --repo yasinbeigyyasin/Ztunes --body "$ANDROID_KEYSTORE_PASSWORD"
+gh secret set ANDROID_KEY_ALIAS         --repo yasinbeigyyasin/Ztunes --body "$ANDROID_KEY_ALIAS"
+gh secret set ANDROID_KEY_PASSWORD      --repo yasinbeigyyasin/Ztunes --body "$ANDROID_KEY_PASSWORD"
 ```
 
 | Secret | Contents |
 |---|---|
-| `ANDROID_KEYSTORE` | base64 of `spotless-release.jks` |
+| `ANDROID_KEYSTORE` | base64 of `ztunes-release.jks` |
 | `ANDROID_KEYSTORE_PASSWORD` | the keystore's password |
-| `ANDROID_KEY_ALIAS` | `spotless` |
+| `ANDROID_KEY_ALIAS` | `ztunes` |
 | `ANDROID_KEY_PASSWORD` | the key's password (PKCS12: the same as the keystore's) |
 
 `release-android.yml` fails without them. `android.yml` (the test build) works without: its
@@ -73,7 +73,7 @@ commit before tagging: a release build does not run the emulator tests.
 
 ```bash
 scripts/build-android-core.sh --abi arm64-v8a --release       # a Mac builds arm64; CI builds all three
-set -a; . ~/.android-keys/spotless-release.properties; set +a  # ANDROID_KEYSTORE_FILE, …_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+set -a; . ~/.android-keys/ztunes-release.properties; set +a  # ANDROID_KEYSTORE_FILE, …_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 (cd android && ./gradlew :app:assembleRelease -PabiSplits=arm64-v8a)
 ABIS=arm64-v8a REQUIRE_RELEASE_KEY=true scripts/ci/android-dist.sh "$(jq -r .version src-tauri/tauri.conf.json)" ../dist
 ```
@@ -85,15 +85,15 @@ Without `-PabiSplits` there is one APK with whatever ABIs are in `android/core/s
 ## In-app updates
 
 The desktop app updates through Tauri's updater; a sideloaded APK does it itself
-(`app/src/main/java/app/spotless/app/Updater.kt`, the banner in `shell/UpdateBanner.kt`, the rows in
+(`app/src/main/java/app/ztunes/app/Updater.kt`, the banner in `shell/UpdateBanner.kt`, the rows in
 Settings › About). iOS does nothing (TestFlight / AltStore update it).
 
 1. **Check** on app open and every 6 h (as `ui/src/lib/updater.svelte.ts`; skipped when the
    `update_banner` setting is `false`, and in debug builds): `GET
-   https://api.github.com/repos/fjenn/spotless/releases/latest`. `tag_name` minus `v` is the
+   https://api.github.com/repos/yasinbeigyyasin/Ztunes/releases/latest`. `tag_name` minus `v` is the
    version; compared with `BuildConfig.VERSION_NAME` by the rules of `ui/src/lib/version.ts`.
    Only a newer version counts (Android cannot downgrade, so no rollback).
-2. **The asset** is `Spotless-<version>-android-<arm64|armv7|x86_64>.apk` for
+2. **The asset** is `Ztunes-<version>-android-<arm64|armv7|x86_64>.apk` for
    `Build.SUPPORTED_ABIS[0]`, else `…-universal.apk`. No Android asset, or no `SHA256SUMS`, on the
    release: no update.
 3. **Shown** as the desktop's banner and in Settings › About with the same words: "Version

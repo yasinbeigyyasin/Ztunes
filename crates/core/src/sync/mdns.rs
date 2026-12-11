@@ -1,4 +1,4 @@
-//! `_spotless-sync._tcp` on the LAN (Mac and other desktops; the iPhone uses Bonjour from Swift,
+//! `_ztunes-sync._tcp` on the LAN (Mac and other desktops; the iPhone uses Bonjour from Swift,
 //! because raw multicast on iOS needs a special entitlement).
 //!
 //! A device advertises while it is paired or showing a code. The TXT record carries its device id,
@@ -13,7 +13,7 @@ use mdns_sd::{ServiceDaemon, ServiceEvent, ServiceInfo};
 
 use crate::db::Db;
 
-pub const SERVICE: &str = "_spotless-sync._tcp.local.";
+pub const SERVICE: &str = "_ztunes-sync._tcp.local.";
 
 pub struct Mdns {
     daemon: ServiceDaemon,
@@ -35,7 +35,7 @@ impl Mdns {
         if pairing {
             props.push(("pairing", "1".to_string()));
         }
-        let host = format!("spotless-{}.local.", &dev[..dev.len().min(12)]);
+        let host = format!("ztunes-{}.local.", &dev[..dev.len().min(12)]);
         match ServiceInfo::new(SERVICE, dev, &host, "", port, &props[..]) {
             Ok(info) => {
                 if let Err(e) = daemon.register(info.enable_addr_auto()) {

@@ -5,7 +5,7 @@
 #
 #   scripts/ci/setup-github-secrets.sh [--repo owner/name] [/path/to/AuthKey_<KEYID>.p8]
 #
-#   --repo   default fjenn/spotless
+#   --repo   default yasinbeigyyasin/Ztunes
 #   .p8      the App Store Connect API key file (also --p8 PATH). Without it, the script asks
 #            (offering the newest AuthKey_*.p8 on the Desktop or in Downloads). The Key ID is
 #            read from the AuthKey_<KEYID>.p8 file name and only confirmed; the Issuer ID is asked.
@@ -17,7 +17,7 @@
 #   APPLE_API_KEY, APPLE_API_KEY_ID, APPLE_API_ISSUER_ID   an App Store Connect API key for
 #       notarytool (base64 of the .p8, its Key ID, the Issuer ID).
 #   TAURI_SIGNING_PRIVATE_KEY (+ _PASSWORD if the key has one)   the auto-updater signing key,
-#       ~/.tauri/spotless-updater.key by default (TAURI_KEY_FILE overrides).
+#       ~/.tauri/ztunes-updater.key by default (TAURI_KEY_FILE overrides).
 #
 # Values go to `gh secret set` on stdin, never on a command line, and are never printed. The .p12
 # lives only in a private temp folder (mode 700) that is overwritten and deleted on exit.
@@ -26,7 +26,7 @@ set +x
 set -euo pipefail
 umask 077
 
-REPO="fjenn/spotless"
+REPO="yasinbeigyyasin/Ztunes"
 P8_ARG=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -38,7 +38,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-TAURI_KEY_FILE="${TAURI_KEY_FILE:-$HOME/.tauri/spotless-updater.key}"
+TAURI_KEY_FILE="${TAURI_KEY_FILE:-$HOME/.tauri/ztunes-updater.key}"
 
 die() { echo; echo "ERROR: $*" >&2; exit 1; }
 say() { echo; echo "==> $*"; }
@@ -54,7 +54,7 @@ put_secret() {  # put_secret NAME  (value on stdin)
   echo "  set $1"
 }
 
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/spotless-secrets.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/ztunes-secrets.XXXXXX")"
 chmod 700 "$WORK"
 wipe() {
   local f n
@@ -165,7 +165,7 @@ exit(1)
 SWIFT
 P12="$WORK/developer-id.p12"
 echo "Exporting (allow the keychain prompt that appears)..."
-printf '%s\n' "$P12_PASS" | xcrun swift "$WORK/export.swift" "$SHA1" "$P12" ${SPOTLESS_EXPORT_KEYCHAIN:+"$SPOTLESS_EXPORT_KEYCHAIN"} \
+printf '%s\n' "$P12_PASS" | xcrun swift "$WORK/export.swift" "$SHA1" "$P12" ${ZTUNES_EXPORT_KEYCHAIN:+"$ZTUNES_EXPORT_KEYCHAIN"} \
   || die "could not export the identity (was the keychain prompt denied?)"
 [ -s "$P12" ] || die "the export wrote nothing"
 # Check that the .p12 opens with the password and holds a key, before uploading it.
@@ -184,7 +184,7 @@ else
   cat <<'TXT'
 If you have no key yet (account holder or admin):
   App Store Connect > Users and Access > Integrations > App Store Connect API > Team Keys > "+"
-  Name: "Spotless notarization", Access: Developer > Generate.
+  Name: "Ztunes notarization", Access: Developer > Generate.
   Download the AuthKey_XXXXXXXXXX.p8 (possible only once) and note, above the table, the
   Issuer ID.
 TXT
@@ -238,5 +238,5 @@ say "Done. Secrets now in $REPO (names only):"
 gh secret list --repo "$REPO" | awk '{print "  " $1}'
 echo
 echo "Next: in the public repo's checkout (~/music-app/public-snapshot) push a release tag, e.g."
-echo "  git tag -a v1.0.0 -m 'Spotless 1.0.0' && git push origin v1.0.0"
+echo "  git tag -a v1.0.0 -m 'Ztunes 1.0.0' && git push origin v1.0.0"
 echo "and watch it under Actions > Release macOS (docs/RELEASING.md)."

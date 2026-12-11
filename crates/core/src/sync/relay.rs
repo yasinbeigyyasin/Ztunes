@@ -24,7 +24,7 @@ const CHUNK_BYTES: usize = 600_000;
 const TIMEOUT: Duration = Duration::from_secs(15);
 
 pub fn default_base() -> String {
-    std::env::var("SPOTLESS_SYNC_RELAY").unwrap_or_else(|_| "https://opena.tech/api/sync".into())
+    std::env::var("ZTUNES_SYNC_RELAY").unwrap_or_else(|_| "https://opena.tech/api/sync".into())
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

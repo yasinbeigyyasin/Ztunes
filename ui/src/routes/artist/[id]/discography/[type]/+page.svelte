@@ -40,7 +40,7 @@
 	let error = $state(false);
 
 	// Sort and view, remembered like Spotify does (best effort).
-	const PREFS = 'spotless.discography';
+	const PREFS = 'ztunes.discography';
 	type Prefs = { key: SortKey; dir: SortDir; grid: boolean };
 	function readPrefs(): Prefs {
 		try {

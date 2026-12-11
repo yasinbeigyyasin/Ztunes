@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * First run, after the import step: "Using Spotless on your iPhone too?", once, optional.
+	 * First run, after the import step: "Using Ztunes on your iPhone too?", once, optional.
 	 * Welcome.svelte queues it when the import step ends (skipped or read); it waits for the import
 	 * dialog to close. Same screen as the iPhone's.
 	 */

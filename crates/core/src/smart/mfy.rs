@@ -48,10 +48,10 @@ const MAX_DAILY: usize = 6;
 /// The current cover design. Bump it whenever `cover_svg` changes look, so covers already on disk
 /// are redrawn at the next launch (`needs_new_cover`) instead of waiting for the next rebuild.
 /// 1 = parity3's per-playlist cover layouts.
-/// 2 = a first Spotless tile (stream/logo, never merged; drawn on the dev Mac).
-/// 3 = the Spotless mark (pink disc, black note; assets/brand/spotless.svg) in place of the disc
+/// 2 = a first Ztunes tile (stream/logo, never merged; drawn on the dev Mac).
+/// 3 = the Ztunes mark (red disc, black Z; assets/brand/ztunes.svg) in place of the disc
 ///     with three bars.
-/// 5 = one layout for every playlist (artwork or band, mark, name) in Spotless colours, under the
+/// 5 = one layout for every playlist (artwork or band, mark, name) in Ztunes colours, under the
 ///     current names (`title`).
 pub const COVER_VERSION: u32 = 5;
 
@@ -939,9 +939,9 @@ const BANDS: [&str; 10] = [
     "#6b5b3e", "#3f6f5a",
 ];
 
-/// Our mark, top-left on every cover: the disc and note of the Spotless master
-/// (assets/brand/spotless.svg), 48 px. The next line is rewritten by scripts/brand/gen-brand.py ship.
-const SPOTLESS_MARK: &str = r##"<g transform="translate(22.00 22.00) scale(0.6000)"><circle cx="50" cy="50" r="40" fill="#FF2D7A"/><path fill="#000000" d="M43.70 62.08A9.520 6.944 -22.0 0 1 37.48 72.09A9.520 6.944 -22.0 0 1 26.05 69.22A9.520 6.944 -22.0 0 1 32.27 59.21A9.520 6.944 -22.0 0 1 43.70 62.08ZM66.66 55.92A9.520 6.944 -22.0 0 1 60.44 65.93A9.520 6.944 -22.0 0 1 49.01 63.06A9.520 6.944 -22.0 0 1 55.23 53.05A9.520 6.944 -22.0 0 1 66.66 55.92ZM39.71 32.61L44.08 32.61L44.08 64.05L39.71 64.72ZM62.67 26.45L67.04 26.45L67.04 57.89L62.67 58.56ZM39.71 28.13L67.04 20.80L67.04 29.76L39.71 37.09Z"/></g>"##; // gen-brand
+/// Our mark, top-left on every cover: the disc and note of the Ztunes master
+/// (assets/brand/ztunes.svg), 48 px. The next line is rewritten by scripts/brand/gen-brand.py ship.
+const ZTUNES_MARK: &str = r##"<g transform="translate(22.00 22.00) scale(0.6000)"><circle cx="50" cy="50" r="40" fill="#fe3535"/><path fill="#000000" d="M28 28H72V39H28ZM28 61H72V72H28ZM56 28H72L44 72H28Z"/></g>"##; // gen-brand
 
 fn glyph(c: char) -> (u16, &'static str) {
     GLYPHS.iter().find(|g| g.0 == c).map(|g| (g.1, g.2)).unwrap_or((234, ""))
@@ -998,7 +998,7 @@ pub fn cover_svg(label: &str, image: Option<&str>, n: usize) -> String {
     let title_esc =
         label.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;");
     let mut body = backdrop(image, band, true);
-    body.push_str(SPOTLESS_MARK);
+    body.push_str(ZTUNES_MARK);
     body.push_str(&text_paths(label, 28.0, 600.0, fit(label, 584.0, 64.0), "#fff"));
     format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640"><title>{title_esc}</title><defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></linearGradient><radialGradient id="glow" cx="0.75" cy="0.2" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity="0.28"/><stop offset="1" stop-color="#000" stop-opacity="0.25"/></radialGradient></defs>{body}</svg>"##

@@ -1,5 +1,5 @@
 // Links into the app (stream ios-polish):
-// - spotless:// (or the older encore://) song/<videoId>, encore://add-to-playlist[/<videoId>], encore://share[/<kind>/<id>],
+// - ztunes:// (or the older encore://) song/<videoId>, encore://add-to-playlist[/<videoId>], encore://share[/<kind>/<id>],
 //   encore://open?url=<https link>.
 // - Web links, as they arrive from a universal link, a pasted link in Search, or `-deeplink`:
 //   music.youtube.com / youtube.com / youtu.be (watch, playlist, browse/MPRE…, browse/VL…, channel)
@@ -7,7 +7,7 @@
 //   matched page, a playlist or profile opens the Spotify import (`openSpotify`).
 import SwiftUI
 
-/// Where a link points inside Spotless.
+/// Where a link points inside Ztunes.
 enum LinkTarget: Equatable {
     case song(String)
     case album(String)
@@ -52,7 +52,7 @@ extension Router {
     /// http(s) links: open the matching screen, or say we can't.
     func openWebLink(_ url: URL, app: AppModel) {
         if url.isFileURL {
-            // A Spotify export (zip / json / csv) opened in Spotless from Files or the share sheet.
+            // A Spotify export (zip / json / csv) opened in Ztunes from Files or the share sheet.
             ImportFlow.shared.handle(["file": url.absoluteString], app: app)
             app.importOpen = true
             return
@@ -140,12 +140,12 @@ extension Router {
                 app.player.play(page.items, at: i, context: PlayContext(kind: .album, id: id, title: page.title ?? ""))
             }
         case "pair":
-            // spotless://pair?v=1&code=…&addr=… (the QR another device shows, opened by the camera).
+            // ztunes://pair?v=1&code=…&addr=… (the QR another device shows, opened by the camera).
             app.router.dismissOverlays()
             let raw = url?.absoluteString ?? ""
             if let qr = CodeEntry.pairLink(in: raw) { app.devices.openJoin(qr: qr) }
         case "link-device":
-            // spotless://link-device[?step=show|enter|scan|success&code=12&error=<core error>]: the
+            // ztunes://link-device[?step=show|enter|scan|success&code=12&error=<core error>]: the
             // linking sheet (side menu, Settings; screenshots and tests reach each state).
             let d = app.devices
             switch param("step") {

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Build a self-contained, distributable Spotless.app + Spotless-<version>.dmg on this Mac.
+# Build a self-contained, distributable Ztunes.app + Ztunes-<version>.dmg on this Mac.
 #
 #   scripts/release-mac.sh [--skip-build] [--out DIR] [--arch universal|arm64|x86_64]
 #                          [--libmpv iina|homebrew|DIR] [--min-macos X.Y] [--notes FILE]
 #
-#   --skip-build      reuse the Spotless.app from a previous run (it must have been built with the
+#   --skip-build      reuse the Ztunes.app from a previous run (it must have been built with the
 #                     same --arch / --libmpv / --min-macos, or the guards will say so)
 #   --arch A          universal (default: one fat binary for Apple silicon and Intel, built with
 #                     `tauri build --target universal-apple-darwin` against IINA's universal
 #                     libmpv), arm64 or x86_64. Thin builds go through the same per-target path.
-#   --notes FILE      release notes for latest.json (default: RELEASE_NOTES, or "Spotless <version>")
+#   --notes FILE      release notes for latest.json (default: RELEASE_NOTES, or "Ztunes <version>")
 #   --out DIR         output directory (default: ../dist next to the repo, i.e. ~/music-app/dist)
 #   --libmpv SRC      where libmpv + FFmpeg come from (default: iina):
 #                       iina      the pinned, signature-checked IINA release frameworks, fetched and
@@ -58,20 +58,20 @@
 #   Either way the submission must come back "Accepted"; otherwise its log is printed and the
 #   script stops.
 #   Neither set → ad-hoc signature: runs here and on other Macs after right-click → Open
-#   (or `xattr -dr com.apple.quarantine /Applications/Spotless.app`).
+#   (or `xattr -dr com.apple.quarantine /Applications/Ztunes.app`).
 #   Nothing private lives in this file: the identity, team and profile come from the environment.
 #
 # ---- Auto-update artifacts (tauri-plugin-updater) -----------------------------------------------
 #   After signing/notarizing, the finished (stapled) app is packed as
-#   Spotless_<version>_<arch>.app.tar.gz, signed with the updater key into <tarball>.sig, and
+#   Ztunes_<version>_<arch>.app.tar.gz, signed with the updater key into <tarball>.sig, and
 #   described by latest.json, which the app polls at
-#   https://github.com/$SPOTLESS_REPO/releases/latest/download/latest.json
+#   https://github.com/$ZTUNES_REPO/releases/latest/download/latest.json
 #   (plugins.updater.endpoints in src-tauri/tauri.conf.json). Tauri's own createUpdaterArtifacts is
 #   switched off for the build step because it would tar the app before libmpv is bundled into it.
-#   TAURI_SIGNING_PRIVATE_KEY_PATH       updater private key (default ~/.tauri/spotless-updater.key
+#   TAURI_SIGNING_PRIVATE_KEY_PATH       updater private key (default ~/.tauri/ztunes-updater.key
 #                                        if that exists); or TAURI_SIGNING_PRIVATE_KEY (the key text)
 #   TAURI_SIGNING_PRIVATE_KEY_PASSWORD   its password (default empty)
-#   SPOTLESS_REPO                        owner/repo the release lives in (default fjenn/spotless)
+#   ZTUNES_REPO                        owner/repo the release lives in (default yasinbeigyyasin/Ztunes)
 #   RELEASE_TAG                          the release's tag (default v<version>)
 #   No key → the DMG is still made, the updater artifacts are skipped with a warning.
 #   Upload everything listed under "release assets" at the end to the GitHub release RELEASE_TAG.
@@ -298,17 +298,17 @@ except Exception: print("")' "$1" <<<"$NOTARY_JSON"; }
   fi
 fi
 hdiutil verify -quiet "$DMG"
-# A stable name too, so https://github.com/<repo>/releases/latest/download/Spotless.dmg (the
+# A stable name too, so https://github.com/<repo>/releases/latest/download/Ztunes.dmg (the
 # website's download button) always gets the newest one. APFS clone: no extra disk space.
 DMG_LATEST="$OUT/$PRODUCT.dmg"
 rm -f "$DMG_LATEST"; cp -c "$DMG" "$DMG_LATEST" 2>/dev/null || cp "$DMG" "$DMG_LATEST"
 
 step "updater artifacts"
-REPO="${SPOTLESS_REPO:-fjenn/spotless}"
+REPO="${ZTUNES_REPO:-yasinbeigyyasin/Ztunes}"
 TAG="${RELEASE_TAG:-v$VERSION}"
 if [ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ] && [ -z "${TAURI_SIGNING_PRIVATE_KEY_PATH:-}" ] \
-  && [ -f "$HOME/.tauri/spotless-updater.key" ]; then
-  TAURI_SIGNING_PRIVATE_KEY_PATH="$HOME/.tauri/spotless-updater.key"
+  && [ -f "$HOME/.tauri/ztunes-updater.key" ]; then
+  TAURI_SIGNING_PRIVATE_KEY_PATH="$HOME/.tauri/ztunes-updater.key"
 fi
 TARBALL="$OUT/${PRODUCT}_${VERSION}_${ARCH}.app.tar.gz"
 LATEST_JSON="$OUT/latest.json"

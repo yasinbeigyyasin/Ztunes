@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Build Spotless.app on this Mac. Usage: scripts/build-mac.sh [--release]
-#   default  → target/debug/bundle/macos/Spotless.app   (~1 min incremental, runs on this machine)
-#   --release→ target/release/bundle/macos/Spotless.app (thin LTO, slow)
+# Build Ztunes.app on this Mac. Usage: scripts/build-mac.sh [--release]
+#   default  → target/debug/bundle/macos/Ztunes.app   (~1 min incremental, runs on this machine)
+#   --release→ target/release/bundle/macos/Ztunes.app (thin LTO, slow)
 # The result links Homebrew's libmpv by absolute path, so it runs on machines with `brew install
 # mpv`. For a distributable build use scripts/release-mac.sh (bundles the dylibs, signs, makes the DMG).
 set -euo pipefail

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Spotless brand mark: ONE master SVG, every icon and logo generated from it (stdlib + macOS).
+"""Ztunes brand mark: ONE master SVG, every icon and logo generated from it (stdlib + macOS).
 
-    python3 scripts/brand/final.py master      # construct the mark -> assets/brand/spotless.svg
+    python3 scripts/brand/final.py master      # construct the mark -> assets/brand/ztunes.svg
     python3 scripts/brand/gen-brand.py ship    # master -> every app target
 
-The master (assets/brand/spotless.svg, a 100 box) is a black tile (`<rect id="bg">`), a dark-pink
-disc (`<circle id="disc">`, r 40 = 80 % of the tile) and a black beamed note (`<path id="note">`).
+The master (assets/brand/ztunes.svg, a 100 box) is a black tile (`<rect id="bg">`), a dark-pink
+disc (`<circle id="disc">`, r 40 = 80 % of the tile) and a black Z (`<path id="glyph">`).
 The Mac and iPhone icons draw exactly this; only the platform frame differs (iOS full bleed,
 masked by the system; macOS on Apple's 824/1024 grid with its shadow; elsewhere the same square
-with a 22.4 % radius). In the app and on Made For You covers the mark is the disc and note
+with a 22.4 % radius). In the app and on Made For You covers the mark is the disc and Z
 without the tile. Rasterised by svg2png.swift (NSImage's SVG renderer). The disc colour is
 checked against Spotify's greens (CIEDE2000 >= 15).
 
 `ship` writes src-tauri/icons/* (.icns, PNGs, .ico, Square*Logo, tray-template), the iOS AppIcon,
-launch mark (LAUNCH) and SpotlessGlyph assets, ui favicon.svg, and rewrites the inlined copies (lines
+launch mark (LAUNCH) and ZtunesGlyph assets, ui favicon.svg, and rewrites the inlined copies (lines
 tagged `gen-brand`) in Logo.svelte, mfy.rs, devmock smart2.ts and MadeForYou.swift.
 """
 import json, math, os, re, shutil, struct, subprocess, sys, tempfile
@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # The launch screen's image asset. iOS caches launch screens by what they reference, so a changed
 # mark under the same name can keep showing the old one: bump the name (and Info.plist's
 # UILaunchScreen UIImageName, and LaunchCover in EncoreApp.swift) whenever the mark changes.
-LAUNCH = "LaunchMark2"
+LAUNCH = "LaunchMark3"
 HERE = Path(__file__).resolve().parent
 
 # --- colour distance from Spotify ----------------------------------------------------------------
@@ -94,11 +94,11 @@ def check_colours(name, colours):
 # --- marks ---------------------------------------------------------------------------------------
 #
 # The MASTER is an SVG in a 100 box: a full-bleed tile (`<rect id="bg">`) and the mark
-# (`<g id="mark">`: `<circle id="disc">` + `<path id="note">`). Every icon draws exactly this;
+# (`<g id="mark">`: `<circle id="disc">` + `<path id="glyph">`). Every icon draws exactly this;
 # only the platform frame differs (iOS: full bleed, the system masks it; macOS: on Apple's grid;
 # everywhere else: the same square with radius 22.4 %).
 
-MASTER = ROOT / "assets/brand/spotless.svg"
+MASTER = ROOT / "assets/brand/ztunes.svg"
 RADIUS = 22.4  # corner radius in the 100 box, used by every rounded rendering
 
 
@@ -139,7 +139,7 @@ def mark_colours(master):
 
 class Renderer:
     def __init__(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="spotless-brand-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="ztunes-brand-"))
         self.bin = self.tmp / "svg2png"
         subprocess.run(["swiftc", "-O", "-o", str(self.bin), str(HERE / "svg2png.swift")], check=True)
         self.jobs, self.n = [], 0
@@ -186,16 +186,16 @@ def sync_line(path, prefix, line):
 
 
 def master_parts(master):
-    """The shipped master's pieces: tile colour, disc (colour, radius) and the note path."""
+    """The shipped master's pieces: tile colour, disc (colour, radius) and the glyph path."""
     bg, mark = parse_master(master)
     disc = re.search(r'<circle id="disc" cx="50" cy="50" r="([0-9.]+)" fill="(#[0-9A-Fa-f]{6})"/>', mark)
-    note = re.search(r'<path id="note" fill="(#[0-9A-Fa-f]{6})" d="([^"]+)"/>', mark)
-    assert disc and note, "master: expected <circle id=disc> and <path id=note> in <g id=mark>"
-    return bg, disc.group(2), float(disc.group(1)), note.group(1), note.group(2)
+    glyph = re.search(r'<path id="glyph" fill="(#[0-9A-Fa-f]{6})" d="([^"]+)"/>', mark)
+    assert disc and glyph, "master: expected <circle id=disc> and <path id=glyph> in <g id=mark>"
+    return bg, disc.group(2), float(disc.group(1)), glyph.group(1), glyph.group(2)
 
 
 def mark_only(master, size):
-    """The mark without its tile (disc + note), scaled so the disc fills `size`: launch screen."""
+    """The mark without its tile (disc + Z), scaled so the disc fills `size`: launch screen."""
     _, mark = parse_master(master)
     _, _, r, _, _ = master_parts(master)
     k = size / (2 * r)
@@ -203,7 +203,7 @@ def mark_only(master, size):
 
 
 def tray(master, size, pad):
-    """Menu-bar template: the disc in black with the note knocked out (only alpha matters)."""
+    """Menu-bar template: the disc in black with the Z knocked out (only alpha matters)."""
     _, _, r, _, d = master_parts(master)
     k = (size - 2 * pad) / (2 * r)
     o = pad - (50 - r) * k
@@ -252,19 +252,19 @@ def ship():
     (cat / f"{LAUNCH}.imageset/Contents.json").write_text(json.dumps({"images": [
         {"filename": f"{LAUNCH}@3x.png", "idiom": "universal", "scale": "3x"}],
         "info": {"author": "xcode", "version": 1}}) + "\n")
-    # The note for SwiftUI (template; SpotlessMark draws the disc and tints this the note colour).
-    gs = cat / "SpotlessGlyph.imageset"
+    # The glyph for SwiftUI (template; ZtunesMark draws the disc and tints this the ink colour).
+    gs = cat / "ZtunesGlyph.imageset"
     gs.mkdir(exist_ok=True)
-    (gs / "spotless-glyph.svg").write_text(
+    (gs / "ztunes-glyph.svg").write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">'
         f'<path fill="#000000" d="{d}"/></svg>\n')
     (gs / "Contents.json").write_text(json.dumps({
-        "images": [{"filename": "spotless-glyph.svg", "idiom": "universal"}],
+        "images": [{"filename": "ztunes-glyph.svg", "idiom": "universal"}],
         "info": {"author": "xcode", "version": 1},
         "properties": {"preserves-vector-representation": True, "template-rendering-intent": "template"}}) + "\n")
     (ROOT / "ui/src/lib/assets/favicon.svg").write_text(rounded + "\n")
     # Inlined copies, regenerated from the master. In-app and on covers the mark is drawn without
-    # its black tile (the disc and note): the tile is the platform's icon shape, like the padding.
+    # its black tile (the disc and Z): the tile is the platform's icon shape, like the padding.
     k = 48 / (2 * rad)
     o = 28 - (50 - rad) * k
     cover = (f'<g transform="translate({o:.2f} {o:.2f}) scale({k:.4f})"><circle cx="50" cy="50" r="{rad:g}" '
@@ -273,7 +273,7 @@ def ship():
     sync_line("ui/src/lib/kit/Logo.svelte", "export const MARK_DISC =", f"export const MARK_DISC = '{disc}'; // gen-brand")
     sync_line("ui/src/lib/kit/Logo.svelte", "export const MARK_INK =", f"export const MARK_INK = '{ink}'; // gen-brand")
     sync_line("ui/src/lib/kit/Logo.svelte", "export const MARK_R =", f"export const MARK_R = {rad:g}; // gen-brand")
-    sync_line("crates/core/src/smart/mfy.rs", "const SPOTLESS_MARK:", f'const SPOTLESS_MARK: &str = r##"{cover}"##; // gen-brand')
+    sync_line("crates/core/src/smart/mfy.rs", "const ZTUNES_MARK:", f'const ZTUNES_MARK: &str = r##"{cover}"##; // gen-brand')
     sync_line("ui/src/lib/devmock/smart2.ts", "const MARK =", f"const MARK = '{cover}'; // gen-brand")
     sync_line("ios/Encore/Encore/Screens/MadeForYou.swift", "static let disc =", f'static let disc = Color(hex: "{disc}") // gen-brand')
     sync_line("ios/Encore/Encore/Screens/MadeForYou.swift", "static let ink =", f'static let ink = Color(hex: "{ink}") // gen-brand')

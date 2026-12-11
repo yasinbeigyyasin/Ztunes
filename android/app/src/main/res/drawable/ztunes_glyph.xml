@@ -1,0 +1,6 @@
+<!-- The Ztunes master's Z in its 100 box (assets/brand/ztunes.svg #glyph), template-tinted like iOS's ZtunesGlyph. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp" android:height="100dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="#FF000000" android:pathData="M28 28H72V39H28ZM28 61H72V72H28ZM56 28H72L44 72H28Z" />
+</vector>

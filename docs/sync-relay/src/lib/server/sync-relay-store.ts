@@ -1,5 +1,5 @@
 /**
- * Storage for the Spotless sync relay (see sync-relay.ts). Only opaque ciphertext is stored, under a
+ * Storage for the Ztunes sync relay (see sync-relay.ts). Only opaque ciphertext is stored, under a
  * random pair id, for at most 30 days. Upstash Redis when KV_REST_API_URL + KV_REST_API_TOKEN are set
  * (same env as savings-store.ts); otherwise an in-memory store, which only dev and tests may use.
  *

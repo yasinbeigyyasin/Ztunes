@@ -10,7 +10,7 @@
 	 *   success  "Linked" and what syncs
 	 *
 	 * Opened from Settings › Devices, the avatar menu, the first-run screen, Home's hint and a
-	 * `spotless://pair` link (which joins with the link's code and addresses at once).
+	 * `ztunes://pair` link (which joins with the link's code and addresses at once).
 	 */
 	import { onDestroy } from 'svelte';
 	import * as api from '$lib/api';
@@ -246,7 +246,7 @@
 			</form>
 		{:else}
 			<div class="flex flex-1 flex-col items-center gap-3 pt-6 text-center" data-testid="pair-success">
-				<div class="mb-3 grid size-20 place-items-center rounded-full bg-accent text-black shadow-[0_0_48px_rgb(255_45_122/0.45)]">
+				<div class="mb-3 grid size-20 place-items-center rounded-full bg-accent text-black shadow-[0_0_48px_rgb(254_53_53/0.45)]">
 					<Icon icon={CheckIcon} size={40} weight="bold" />
 				</div>
 				<h2 class={TITLE}>{W.successTitle}</h2>

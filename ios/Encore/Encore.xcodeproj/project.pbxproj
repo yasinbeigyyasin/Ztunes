@@ -1104,7 +1104,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.spotlessmusic.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = app.ztunesmusic.ios;
 				PRODUCT_NAME = Encore;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -1188,7 +1188,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.spotless.EncoreTests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.ztunes.EncoreTests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Encore.app/Encore";
@@ -1205,7 +1205,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.spotless.EncoreUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.ztunes.EncoreUITests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = Encore;
@@ -1222,7 +1222,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.spotless.EncoreUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.ztunes.EncoreUITests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = Encore;
@@ -1239,7 +1239,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.spotless.EncoreTests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.ztunes.EncoreTests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Encore.app/Encore";
@@ -1258,7 +1258,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.spotlessmusic.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = app.ztunesmusic.ios;
 				PRODUCT_NAME = Encore;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -1275,7 +1275,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.spotless.EncoreE2ETests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.ztunes.EncoreE2ETests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = Encore;
@@ -1292,7 +1292,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.spotless.EncoreE2ETests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.ztunes.EncoreE2ETests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = Encore;

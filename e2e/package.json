@@ -1,5 +1,5 @@
 {
-  "name": "spotless-e2e",
+  "name": "ztunes-e2e",
   "private": true,
   "type": "module",
   "scripts": { "test": "wdio run wdio.conf.mjs" },

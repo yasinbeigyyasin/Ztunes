@@ -27,11 +27,11 @@ val appVersionCode: Int = Regex("^(\\d+)\\.(\\d+)\\.(\\d+)(?:-\\D*(\\d+)?.*)?$")
 val releaseKeystore: String? = releaseProp("ANDROID_KEYSTORE_FILE")
 
 android {
-    namespace = "app.spotless"
+    namespace = "app.ztunes"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.spotlessmusic.android"
+        applicationId = "app.ztunesmusic.android"
         minSdk = 26
         targetSdk = 35
         versionCode = appVersionCode
@@ -42,7 +42,7 @@ android {
         if (releaseKeystore != null) create("release") {
             storeFile = file(releaseKeystore)
             storePassword = releaseProp("ANDROID_KEYSTORE_PASSWORD")
-            keyAlias = releaseProp("ANDROID_KEY_ALIAS") ?: "spotless"
+            keyAlias = releaseProp("ANDROID_KEY_ALIAS") ?: "ztunes"
             keyPassword = releaseProp("ANDROID_KEY_PASSWORD") ?: releaseProp("ANDROID_KEYSTORE_PASSWORD")
         }
     }
@@ -126,13 +126,13 @@ dependencies {
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
     implementation(libs.serialization.json)
-    // The shared Rust core (UniFFI bindings + libencore_ffi.so + libmpv): app.spotless.playback.CoreLink.
+    // The shared Rust core (UniFFI bindings + libencore_ffi.so + libmpv): app.ztunes.playback.CoreLink.
     implementation(project(":core"))
-    // MediaSessionCompat + the media-style notification (app.spotless.playback).
+    // MediaSessionCompat + the media-style notification (app.ztunes.playback).
     implementation(libs.androidx.media)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
-    // Device sync (app.spotless.screens.Devices): the QR code shown and scanned (ZXing), the camera (CameraX).
+    // Device sync (app.ztunes.screens.Devices): the QR code shown and scanned (ZXing), the camera (CameraX).
     implementation(libs.zxing.core)
     implementation(libs.camera.core)
     implementation(libs.camera.camera2)
@@ -152,8 +152,8 @@ providers.gradleProperty("only").orNull?.let { only ->
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
         exclude { f ->
             val p = f.relativePath.pathString
-            p.startsWith("app/spotless/") && !f.isDirectory && p.removePrefix("app/spotless/").contains("/") &&
-                !f.file.path.contains("/src/only/") && keep.none { p.startsWith("app/spotless/$it/") }
+            p.startsWith("app/ztunes/") && !f.isDirectory && p.removePrefix("app/ztunes/").contains("/") &&
+                !f.file.path.contains("/src/only/") && keep.none { p.startsWith("app/ztunes/$it/") }
         }
     }
 }

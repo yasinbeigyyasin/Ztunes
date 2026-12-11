@@ -16,7 +16,7 @@ bridges), `ui/src/lib/api.ts` (typings). Relay: `docs/sync-relay/` (drop-in for 
 | `sync/crypto.rs` | XChaCha20-Poly1305 boxes, HKDF key derivation |
 | `sync/net.rs` | LAN wire format, LAN server and client, SPAKE2 pairing, QR payload |
 | `sync/relay.rs` | opena.tech mailbox client |
-| `sync/mdns.rs` | `_spotless-sync._tcp` advertise and browse (Mac only; iOS uses Bonjour in Swift) |
+| `sync/mdns.rs` | `_ztunes-sync._tcp` advertise and browse (Mac only; iOS uses Bonjour in Swift) |
 | `sync/mod.rs` | Group state, the background loop, the commands |
 
 ## 2. The change log
@@ -117,7 +117,7 @@ autoplay, ...), and `sync-changed` carries the entity list.
 ### 5.1 Local network
 
 Every paired device runs a TCP server (preferred port 47615, else any free port) and advertises
-`_spotless-sync._tcp` with TXT `dev=<device id>`, `tag=<8 hex from HKDF(group key)>` (peers recognise each other
+`_ztunes-sync._tcp` with TXT `dev=<device id>`, `tag=<8 hex from HKDF(group key)>` (peers recognise each other
 without the pair id going on the air) and `pairing=1` while a code is up. The Mac advertises and browses in Rust
 (`mdns-sd`). On iOS raw multicast needs an entitlement, so the iPhone browses and advertises with Bonjour
 (`NWBrowser` / `NWListener`) in Swift and passes the address to `sync_join`; the core learns each peer's address
@@ -164,7 +164,7 @@ The first exchange happens over the LAN right after pairing, so the big transfer
 ## 6. Pairing and security model
 
 1. The Mac (`sync_start_pairing`) starts its LAN server and makes a 6-digit code, valid 5 minutes for 3 attempts.
-   It returns the code and a QR payload: `spotless://pair?v=1&code=…&addr=ip:port,…&dev=…&name=…`.
+   It returns the code and a QR payload: `ztunes://pair?v=1&code=…&addr=ip:port,…&dev=…&name=…`.
 2. The iPhone (`sync_join`) connects to an address from the QR, from Bonjour, or (Mac joining Mac) from mDNS, and
    runs **SPAKE2** (RustCrypto `spake2`, Ed25519 group) with the code as password. Each connection costs one try,
    whatever happens, and SPAKE2 gives an attacker nothing to test more guesses against offline. A wrong code
@@ -178,7 +178,7 @@ The first exchange happens over the LAN right after pairing, so the big transfer
 
 After pairing:
 
-- Every message (LAN and relay) is XChaCha20-Poly1305 under `HKDF-SHA256(group key, "spotless-sync v1 enc")`, with
+- Every message (LAN and relay) is XChaCha20-Poly1305 under `HKDF-SHA256(group key, "ztunes-sync v1 enc")`, with
   a random 24-byte nonce and `pair|sender|kind` as associated data, so the relay or anyone on the network can
   neither read a box nor forge, alter, truncate or re-attribute one.
 - The relay sees a random pair id, ciphertext sizes, times and IP addresses. It can drop or delay messages (sync
@@ -205,7 +205,7 @@ Both bridges, same names and args (`docs/ADDING-FEATURES.md`), parity test green
 Status: `{paired, deviceId, deviceName, platform, pairId, peers: [{id, name, platform, lastSeen, lan}], pending,
 lastSync, lastError, relay: {enabled, ok}, lanPort, pairing: {code, qr, expiresAt} | null, syncing, active}`.
 Event `sync-changed`: `{status, entities}` after every change of status and every applied remote batch.
-The relay URL can be overridden with `SPOTLESS_SYNC_RELAY` (testing a preview deployment).
+The relay URL can be overridden with `ZTUNES_SYNC_RELAY` (testing a preview deployment).
 
 ## 8. Tests
 
@@ -227,15 +227,15 @@ change the other).
 - **Entry points**: the avatar menu (Mac, "Link your iPhone") and the side menu (iPhone, "Link your Mac"), both
   "Linked devices" once linked; **Settings › Devices**, the first section (status, pending changes, the last
   problem in plain words, Link a device / Sync now / Unlink with a confirmation); a first-run screen after the
-  import step ("Using Spotless on your iPhone/Mac too?"); a one-time Home hint after three days, not linked.
+  import step ("Using Ztunes on your iPhone/Mac too?"); a one-time Home hint after three days, not linked.
 - **Linking**: either device shows the code (`sync_start_pairing`: big code, QR from `qr`, 5-minute countdown,
   Cancel); the other enters it (six boxes, paste) or, on the iPhone, scans the QR. The host sees the end in its
   status (`pairing` gone and a new peer: linked; gone without one: expired or tries used up). The iPhone browses
-  `_spotless-sync._tcp` with `NWBrowser` and passes `host`/`port`; the Mac uses the core's mDNS. Errors map from
+  `_ztunes-sync._tcp` with `NWBrowser` and passes `host`/`port`; the Mac uses the core's mDNS. Errors map from
   the core's strings (`wrong_code:<n>`, `not_pairing`, `no_host`, timeouts, `os error 65` = Local Network
   denied on macOS, `PolicyDenied` from `NWBrowser` on iOS) to plain words with Settings buttons.
 - **Lifecycle**: `sync_set_active` on window focus (Mac) and scene phase (iPhone); both refresh on `sync-changed`.
-- **Links**: `spotless://pair?…` opens the join with the link (Mac: `deeplink.rs` passes it through as is;
+- **Links**: `ztunes://pair?…` opens the join with the link (Mac: `deeplink.rs` passes it through as is;
   iPhone: the Router).
 - **Preview**: the Mac devmock (`devmock/syncmock.ts`) has `?sync=linked|pending|error`, `?pair=intro|show|enter|success`,
   `?joincode=000000|111111|222222|333333` (wrong, expired, unreachable, Local Network denied), `?devpeer`,

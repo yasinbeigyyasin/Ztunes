@@ -1,4 +1,4 @@
-# Spotless checks on every pull request and push to main. Two light jobs:
+# Ztunes checks on every pull request and push to main. Two light jobs:
 #   ui    svelte-check and the UI self-checks (ui/src/lib/*.check.ts), on Linux (no Rust needed)
 #   rust  cargo test for the shared core crates (encore-core, innertube, player, encore-ffi: the
 #         logic behind both the Mac and the iPhone app) on macOS, linked against the same pinned

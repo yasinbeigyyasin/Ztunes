@@ -33,7 +33,7 @@ struct MfyCoverArt: View {
                     Text(title).font(.custom("Figtree-ExtraBold", fixedSize: 64 * u)).foregroundStyle(.white)
                         .minimumScaleFactor(0.3).lineLimit(2).padding(28 * u)
                 }
-                SpotlessMark(size: 48 * u).padding(28 * u)
+                ZtunesMark(size: 48 * u).padding(28 * u)
             }
         }
         .aspectRatio(1, contentMode: .fit)

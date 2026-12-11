@@ -6,7 +6,7 @@
 //!   `System.loadLibrary("encore_ffi")` before UniFFI (JNA) touches it, so [`JNI_OnLoad`] runs and
 //!   hands the VM over. Without it mpv falls back to OpenSL ES and plays all the same.
 //! - **The video surface.** mpv's `wid` on Android is a JNI global ref to an `android.view.Surface`,
-//!   which no UniFFI type can carry, so `SpotlessNative`'s `external` functions bring it in.
+//!   which no UniFFI type can carry, so `ZtunesNative`'s `external` functions bring it in.
 //!   Unlike the iOS layer a surface comes and goes with its view: attach on `surfaceCreated`,
 //!   detach on `surfaceDestroyed`.
 //! - **The network status.** The core has no monitor of its own here (iOS: `NWPathMonitor`);
@@ -75,10 +75,10 @@ pub(crate) fn attach_thread() {
 fn log(prio: c_int, text: &str) {
     let mut bytes: Vec<u8> = text.bytes().filter(|b| *b != 0).collect();
     bytes.push(0);
-    unsafe { __android_log_write(prio, c"SpotlessCore".as_ptr(), bytes.as_ptr().cast()) };
+    unsafe { __android_log_write(prio, c"ZtunesCore".as_ptr(), bytes.as_ptr().cast()) };
 }
 
-/// `tracing`'s console writer on Android: one logcat line per event (tag `SpotlessCore`).
+/// `tracing`'s console writer on Android: one logcat line per event (tag `ZtunesCore`).
 #[derive(Default)]
 pub(crate) struct Logcat(Vec<u8>);
 
@@ -214,11 +214,11 @@ fn detach(state: &AppState) {
     }
 }
 
-/// `SpotlessNative.attachSurface(surface)`: draw the picture into `surface` (mpv's `wid`). Call
+/// `ZtunesNative.attachSurface(surface)`: draw the picture into `surface` (mpv's `wid`). Call
 /// from `SurfaceHolder.Callback.surfaceCreated`; a surface attached earlier is detached first.
 /// False when the core is not running yet or mpv refused the surface.
 #[no_mangle]
-pub extern "system" fn Java_app_spotless_core_ffi_SpotlessNative_attachSurface(
+pub extern "system" fn Java_app_ztunes_core_ffi_ZtunesNative_attachSurface(
     env: JNIEnv,
     _class: JClass,
     surface: JObject,
@@ -251,19 +251,19 @@ pub extern "system" fn Java_app_spotless_core_ffi_SpotlessNative_attachSurface(
     }
 }
 
-/// `SpotlessNative.detachSurface()`: close mpv's video output and let go of the surface. Call
+/// `ZtunesNative.detachSurface()`: close mpv's video output and let go of the surface. Call
 /// from `surfaceDestroyed`, which may only return once nothing draws into the surface any more;
 /// this returns when mpv has stopped. The sound plays on.
 #[no_mangle]
-pub extern "system" fn Java_app_spotless_core_ffi_SpotlessNative_detachSurface(_env: JNIEnv, _class: JClass) {
+pub extern "system" fn Java_app_ztunes_core_ffi_ZtunesNative_detachSurface(_env: JNIEnv, _class: JClass) {
     if let Some(state) = STATE.get() {
         detach(state);
     }
 }
 
-/// `SpotlessNative.surfaceSize(width, height)`: from `surfaceChanged`.
+/// `ZtunesNative.surfaceSize(width, height)`: from `surfaceChanged`.
 #[no_mangle]
-pub extern "system" fn Java_app_spotless_core_ffi_SpotlessNative_surfaceSize(
+pub extern "system" fn Java_app_ztunes_core_ffi_ZtunesNative_surfaceSize(
     _env: JNIEnv,
     _class: JClass,
     width: jint,

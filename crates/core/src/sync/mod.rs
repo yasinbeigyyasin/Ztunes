@@ -6,7 +6,7 @@
 //! - [`crypto`]: XChaCha20-Poly1305 boxes and key derivation.
 //! - [`net`]: the LAN wire format, the LAN server, pairing (SPAKE2) and the sync exchange.
 //! - [`relay`]: the opena.tech mailbox client.
-//! - [`mdns`]: `_spotless-sync._tcp` advertising and browsing (not on iOS: Swift's Bonjour there).
+//! - [`mdns`]: `_ztunes-sync._tcp` advertising and browsing (not on iOS: Swift's Bonjour there).
 //! - this file: the group state, the engine loop and the commands both bridges call.
 
 pub mod crypto;
@@ -714,7 +714,7 @@ pub async fn sync_start_pairing() -> Result<Value, String> {
     need()?.start_pairing().await
 }
 
-/// Join with the 6-digit `code`, at the address in `qr` (a `spotless://pair` link) or at
+/// Join with the 6-digit `code`, at the address in `qr` (a `ztunes://pair` link) or at
 /// `host`/`port` (Bonjour on the phone). With neither, the Mac looks on the LAN by itself.
 pub async fn sync_join(code: Option<String>, qr: Option<String>, host: Option<String>, port: Option<u16>) -> Result<Value, String> {
     let e = need()?;

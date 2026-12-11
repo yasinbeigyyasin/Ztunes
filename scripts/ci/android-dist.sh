@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Checks the release APKs Gradle built with -PabiSplits and names them for a release
 # (android/RELEASING.md; used by .github/workflows/android.yml and by a local release):
-#   Spotless-<version>-android-arm64.apk | -armv7.apk | -x86_64.apk | -universal.apk
-#   Spotless-android.apk                  the universal one under a fixed name (like Spotless.dmg)
+#   Ztunes-<version>-android-arm64.apk | -armv7.apk | -x86_64.apk | -universal.apk
+#   Ztunes-android.apk                  the universal one under a fixed name (like Ztunes.dmg)
 #
 #   scripts/ci/android-dist.sh <version> <out-dir>
 #
@@ -35,7 +35,7 @@ summary() { echo "$*"; [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "$*" >> "$GITHU
 bad=0
 err() { echo "::error::$*"; bad=1; }
 
-summary "### Spotless $VERSION for Android"
+summary "### Ztunes $VERSION for Android"
 summary ""
 summary "| APK | Size | Native ABIs | Signed with |"
 summary "|---|---|---|---|"
@@ -66,14 +66,14 @@ check() { # check <built apk> <dist name> <ABI directories it must have, no othe
 }
 
 for abi in $ABIS; do
-  check "$src/app-$abi-release.apk" "Spotless-$VERSION-android-$(short "$abi").apk" "$abi" "$abi" "$MAX_ABI_MB"
+  check "$src/app-$abi-release.apk" "Ztunes-$VERSION-android-$(short "$abi").apk" "$abi" "$abi" "$MAX_ABI_MB"
 done
-check "$src/app-universal-release.apk" "Spotless-$VERSION-android-universal.apk" "arm64-v8a armeabi-v7a x86_64" "$ABIS" "$MAX_UNIVERSAL_MB"
+check "$src/app-universal-release.apk" "Ztunes-$VERSION-android-universal.apk" "arm64-v8a armeabi-v7a x86_64" "$ABIS" "$MAX_UNIVERSAL_MB"
 [ "$bad" = 0 ] || exit 1
-cp "$DIST/Spotless-$VERSION-android-universal.apk" "$DIST/Spotless-android.apk"
+cp "$DIST/Ztunes-$VERSION-android-universal.apk" "$DIST/Ztunes-android.apk"
 
 # The version Gradle stamped in is the one the files are named after.
-badging="$("$tools/aapt2" dump badging "$DIST/Spotless-android.apk" | sed -n 1p)"
+badging="$("$tools/aapt2" dump badging "$DIST/Ztunes-android.apk" | sed -n 1p)"
 echo "$badging"
 echo "$badging" | grep -q "versionName='$VERSION'" || { echo "::error::the APK's versionName is not $VERSION"; exit 1; }
 summary ""

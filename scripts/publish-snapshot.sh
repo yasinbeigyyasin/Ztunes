@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Export the public source tree of Spotless into a clean directory, as one commit, for pushing to
-# the public repo (github.com/fjenn/spotless). Our own history never leaves this machine.
+# Export the public source tree of Ztunes into a clean directory, as one commit, for pushing to
+# the public repo (github.com/yasinbeigyyasin/Ztunes). Our own history never leaves this machine.
 #
 #   scripts/publish-snapshot.sh [--ref REF] [--out DIR] [--message MSG] [--scan-only DIR]
 #
@@ -9,11 +9,11 @@
 #                    outputs, local keys) can never get in.
 #   --out DIR        the snapshot (default: ~/music-app/public-snapshot).
 #                      - no DIR/.git yet → a new repo whose only commit is this tree;
-#                      - DIR/.git exists (e.g. a clone of fjenn/spotless) → its files are replaced
+#                      - DIR/.git exists (e.g. a clone of yasinbeigyyasin/Ztunes) → its files are replaced
 #                        by this tree and that is committed on top, so later releases push without
 #                        --force. The previous public commits stay; our private history still
 #                        never appears.
-#   --message MSG    commit message (default: "Spotless <version>").
+#   --message MSG    commit message (default: "Ztunes <version>").
 #   --scan-only DIR  only run the secret / personal-data scan over DIR and exit.
 #
 # Commit identity: SNAPSHOT_AUTHOR_NAME / SNAPSHOT_AUTHOR_EMAIL (default: fjenn and the GitHub
@@ -25,7 +25,7 @@
 #     output, Spotify web-player scrapes, absolute local paths, .pyc files).
 #   - Internal work notes: docs/streams (per-stream agent reports, worktree paths, owner
 #     feedback), docs/BUILD-STATUS.md.
-#   - Upstream Limusic leftovers that do not apply to Spotless: website/ (limusic.app, with its
+#   - Upstream Limusic leftovers that do not apply to Ztunes: website/ (limusic.app, with its
 #     Google site-verification file), assets/docs (Limusic banner images), .github/FUNDING.yml
 #     (the upstream author's sponsor links) and Limusic's release/CI workflows (Linux/Windows
 #     releases, its website, nightly stream health), which would run against the public repo with
@@ -35,7 +35,7 @@
 #     docs/RELEASING.md, and android.yml + release-android.yml (the Android APKs, signed from the
 #     repo's secrets; android/RELEASING.md). The whole android/ tree ships; its build outputs,
 #     jniLibs and any keystore are untracked and the scan stops on them. A guard below stops the export if one of them is missing. There is no GitHub
-#     Pages site: the website is opena.tech/spotless, hosted elsewhere.
+#     Pages site: the website is opena.tech/ztunes, hosted elsewhere.
 #   - crates/core/tests/fixtures/lyrics: the lyrics benchmark's captured provider answers, which
 #     are the full lyrics of 100+ songs (the test that reads them skips when they are absent).
 #   - Junk: __pycache__, *.pyc, .DS_Store.
@@ -121,7 +121,7 @@ scan() {
   [ -z "$hits" ] || { echo "$hits" | sed 's/^/hard  path: /'; bad=1; }
   # Personal names, worked out at run time so none is written in this (public) file: this Mac's
   # login and full name, git's user.name/email, and one extended regex per line from
-  # $SNAPSHOT_PRIVATE_PATTERNS (default ~/.config/spotless/snapshot-private-patterns, outside
+  # $SNAPSHOT_PRIVATE_PATTERNS (default ~/.config/ztunes/snapshot-private-patterns, outside
   # the repo; put company names, other handles, old usernames there). In test fixtures such words
   # turn up in real song lyrics and artist names, so hits there are shown, not fatal.
   local names=() w
@@ -129,14 +129,14 @@ scan() {
            $(git config user.email 2>/dev/null | sed 's/@.*//; s/[._+-]/ /g'); do
     [ "${#w}" -ge 4 ] && names+=("$w")
   done
-  local pf="${SNAPSHOT_PRIVATE_PATTERNS:-$HOME/.config/spotless/snapshot-private-patterns}"
+  local pf="${SNAPSHOT_PRIVATE_PATTERNS:-$HOME/.config/ztunes/snapshot-private-patterns}"
   if [ -f "$pf" ]; then
     while IFS= read -r w; do [ -n "$w" ] && [ "${w#\#}" = "$w" ] && names+=("$w"); done < "$pf"
   fi
   if [ ${#names[@]} -gt 0 ]; then
     local re; re="$(printf '%s|' "${names[@]}")"; re="\\b(${re%|})\\b"
     # The public GitHub handle is expected (repo URLs); report it below instead.
-    hits="$(cd "$dir" && "${g[@]}" -i -E "$re" . | grep -v -i -E 'github\.com/fjenn|fjenn\.github\.io|fjenn/spotless|fjenn@users\.noreply' | cut -c1-200 || true)"
+    hits="$(cd "$dir" && "${g[@]}" -i -E "$re" . | grep -v -i -E 'github\.com/fjenn|fjenn\.github\.io|yasinbeigyyasin/Ztunes|fjenn@users\.noreply' | cut -c1-200 || true)"
     if [ -n "$hits" ]; then
       echo "$hits" | grep -E '/fixtures/' | sed 's/^/info  name (fixture): /' || true
       if echo "$hits" | grep -q -v -E '/fixtures/'; then
@@ -156,7 +156,7 @@ scan() {
   hits="$(cd "$dir" && "${g[@]}" -o -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' . \
     | grep -v -E '@[0-9]x\.|@(example|example\.invalid|evil\.example)|noreply|@[0-9]+\.png' | sort -u || true)"
   [ -z "$hits" ] || echo "$hits" | sed 's/^/info  email: /'
-  hits="$(cd "$dir" && "${g[@]}" -i -E 'fjenn' . | grep -v -E 'fjenn/spotless|fjenn\.github\.io/spotless' | cut -c1-200 || true)"
+  hits="$(cd "$dir" && "${g[@]}" -i -E 'fjenn' . | grep -v -E 'yasinbeigyyasin/Ztunes|fjenn\.github\.io/ztunes' | cut -c1-200 || true)"
   [ -z "$hits" ] || echo "$hits" | sed 's/^/info  handle (other than the repo URL): /'
 
   if [ "$bad" = 0 ]; then echo "scan: clean (no hard hits)"; else echo "scan: HARD HITS above"; fi
@@ -168,7 +168,7 @@ if [ -n "$SCAN_ONLY" ]; then scan "$SCAN_ONLY"; exit $?; fi
 git rev-parse --verify --quiet "$REF^{commit}" >/dev/null || die "no commit $REF"
 SHA="$(git rev-parse --short "$REF")"
 VERSION="$(git show "$REF:src-tauri/tauri.conf.json" | sed -n 's/^  "version": "\(.*\)",/\1/p')"
-MSG="${MSG:-Spotless $VERSION}"
+MSG="${MSG:-Ztunes $VERSION}"
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
@@ -230,5 +230,5 @@ echo
 echo "snapshot: $OUT  ($(git -C "$OUT" rev-list --count HEAD) commit(s), $(git -C "$OUT" ls-files | wc -l | tr -d ' ') files, from $REF $SHA)"
 echo "author:   $NAME <$EMAIL>"
 echo "publish (not done by this script):"
-echo "  gh repo create fjenn/spotless --public --source \"$OUT\" --push    # first time"
+echo "  gh repo create yasinbeigyyasin/Ztunes --public --source \"$OUT\" --push    # first time"
 echo "  git -C \"$OUT\" push origin main                                    # afterwards"

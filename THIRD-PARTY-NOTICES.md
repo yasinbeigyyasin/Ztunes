@@ -2,21 +2,21 @@
 
 ## Limusic
 
-Spotless is a fork of **Limusic** by SimoHypers and contributors
+Ztunes is a fork of **Limusic** by SimoHypers and contributors
 (<https://github.com/SimoHypers/limusic>), licensed under the GNU General Public License v3.0 or
-later. Spotless is distributed under the same licence ([LICENSE](LICENSE)). The original copyright
-notices in the source files are retained. Changes made for Spotless are recorded in this
+later. Ztunes is distributed under the same licence ([LICENSE](LICENSE)). The original copyright
+notices in the source files are retained. Changes made for Ztunes are recorded in this
 repository's git history.
 
 
 ## libmpv, FFmpeg and their libraries (macOS release bundle)
 
-The macOS `Spotless.app` built by `scripts/release-mac.sh` bundles, in `Contents/Frameworks`, the
+The macOS `Ztunes.app` built by `scripts/release-mac.sh` bundles, in `Contents/Frameworks`, the
 libmpv (mpv, GPL-2.0-or-later build), FFmpeg (built with `--enable-gpl`), Rubber Band (GPL-2.0+),
 libass, libplacebo, LuaJIT and other libraries exactly as shipped in the `Contents/Frameworks` of
 **IINA** 1.5.1 (<https://github.com/iina/iina>, GPL-3.0), signed by IINA's Developer ID and
-re-signed for Spotless. Each library is under its own licence; the build and the provenance (DMG
-hash, per-file SHA-256) are recorded in `Spotless.app/Contents/Resources/libmpv-SOURCE.txt`.
+re-signed for Ztunes. Each library is under its own licence; the build and the provenance (DMG
+hash, per-file SHA-256) are recorded in `Ztunes.app/Contents/Resources/libmpv-SOURCE.txt`.
 Corresponding sources: mpv <https://github.com/mpv-player/mpv>, FFmpeg <https://ffmpeg.org>,
 IINA's library build scripts <https://github.com/iina/iina/tree/develop/other>, and the upstream
 project of each library named there.

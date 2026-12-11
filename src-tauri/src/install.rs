@@ -1,4 +1,4 @@
-//! "Move Spotless to your Applications folder?" at a launch from anywhere else: the mounted DMG,
+//! "Move Ztunes to your Applications folder?" at a launch from anywhere else: the mounted DMG,
 //! ~/Downloads, or an App Translocation mirror of either. LetsMove's logic, cut down: copy the
 //! bundle to /Applications (never ~/Applications), replacing and first quitting an older copy
 //! there, register it with LaunchServices so it shows in Apps/Launchpad, relaunch it, eject the
@@ -6,18 +6,18 @@
 //! says so in an alert when even that fails. See docs/streams/installer.md.
 //!
 //! Env knobs (tests and scripts):
-//!   SPOTLESS_NO_MOVE=1           never offer (smoke/perf scripts; LIMUSIC_MULTI and ENCORE_PERF
+//!   ZTUNES_NO_MOVE=1           never offer (smoke/perf scripts; LIMUSIC_MULTI and ENCORE_PERF
 //!                                also turn it off)
-//!   SPOTLESS_MOVE_TARGET=<dir>   install there instead of /Applications; also enables the offer
+//!   ZTUNES_MOVE_TARGET=<dir>   install there instead of /Applications; also enables the offer
 //!                                in debug builds, ignores "Don't ask again", and relaunches the
 //!                                binary directly (inheriting env) instead of through `open`
-//!   SPOTLESS_MOVE_ANSWER=move|later  answer the dialog without showing it
+//!   ZTUNES_MOVE_ANSWER=move|later  answer the dialog without showing it
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 const APPLICATIONS: &str = "/Applications";
-const DECLINED_KEY: &str = "SpotlessMoveToApplicationsDeclined";
+const DECLINED_KEY: &str = "ZtunesMoveToApplicationsDeclined";
 
 /// A launch that should be offered the move: where the bundle really lives, and where it goes.
 pub(crate) struct Offer {
@@ -31,10 +31,10 @@ pub(crate) struct Offer {
 /// and exit, and could never replace it.
 pub(crate) fn pending() -> Option<Offer> {
     let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty());
-    if ["SPOTLESS_NO_MOVE", "LIMUSIC_MULTI", "ENCORE_PERF"].into_iter().any(|k| env(k).is_some()) {
+    if ["ZTUNES_NO_MOVE", "LIMUSIC_MULTI", "ENCORE_PERF"].into_iter().any(|k| env(k).is_some()) {
         return None;
     }
-    let custom = env("SPOTLESS_MOVE_TARGET").map(PathBuf::from);
+    let custom = env("ZTUNES_MOVE_TARGET").map(PathBuf::from);
     let test = custom.is_some();
     if cfg!(debug_assertions) && !test {
         return None;
@@ -75,11 +75,11 @@ fn dmg_mount(path: &Path, hdiutil_info: &str) -> Option<PathBuf> {
         .find(|m| path.starts_with(m))
 }
 
-/// Shown in setup, before any window. Returns only when Spotless should carry on from where it
+/// Shown in setup, before any window. Returns only when Ztunes should carry on from where it
 /// is; on a successful move the process exits here.
 pub(crate) fn offer(app: &tauri::AppHandle, o: Offer) {
     let name = app.package_info().name.clone();
-    let move_it = match std::env::var("SPOTLESS_MOVE_ANSWER").as_deref() {
+    let move_it = match std::env::var("ZTUNES_MOVE_ANSWER").as_deref() {
         Ok("move") => true,
         Ok(_) => false,
         Err(_) => {
@@ -122,7 +122,7 @@ fn install(src: &Path, dest: &Path) -> Result<(), Option<String>> {
     // Copy next to the destination, then swap, so a failed copy never leaves a half app behind.
     // The quarantine flag goes: the user already approved this app, and a quarantined copy that
     // Finder didn't move would be translocated again.
-    const SCRIPT: &str = r#"set -e; t="$2.spotless-new"; rm -rf "$t"; ditto "$1" "$t";
+    const SCRIPT: &str = r#"set -e; t="$2.ztunes-new"; rm -rf "$t"; ditto "$1" "$t";
 xattr -dr com.apple.quarantine "$t" 2>/dev/null || true; rm -rf "$2"; mv "$t" "$2""#;
     let user = Command::new("/bin/sh").args(["-c", SCRIPT, "sh"]).arg(src).arg(dest).output();
     if matches!(&user, Ok(o) if o.status.success()) {
@@ -133,7 +133,7 @@ xattr -dr com.apple.quarantine "$t" 2>/dev/null || true; rm -rf "$2"; mv "$t" "$
     let admin = Command::new("osascript")
         .args([
             "-e", "on run argv",
-            "-e", "do shell script \"/bin/sh -c \" & quoted form of item 1 of argv & \" sh \" & quoted form of item 2 of argv & \" \" & quoted form of item 3 of argv with prompt \"Spotless needs your permission to install itself in Applications.\" with administrator privileges",
+            "-e", "do shell script \"/bin/sh -c \" & quoted form of item 1 of argv & \" sh \" & quoted form of item 2 of argv & \" \" & quoted form of item 3 of argv with prompt \"Ztunes needs your permission to install itself in Applications.\" with administrator privileges",
             "-e", "end run",
             SCRIPT,
         ])
@@ -342,34 +342,34 @@ mod tests {
 
     #[test]
     fn finds_the_bundle() {
-        let b = bundle_of(Path::new("/Volumes/Spotless/Spotless.app/Contents/MacOS/limusic-app"));
-        assert_eq!(b.as_deref(), Some(Path::new("/Volumes/Spotless/Spotless.app")));
+        let b = bundle_of(Path::new("/Volumes/Ztunes/Ztunes.app/Contents/MacOS/limusic-app"));
+        assert_eq!(b.as_deref(), Some(Path::new("/Volumes/Ztunes/Ztunes.app")));
         assert_eq!(bundle_of(Path::new("/Users/x/app/target/release/limusic-app")), None);
-        assert_eq!(bundle_of(Path::new("/x/Spotless/Contents/MacOS/limusic-app")), None);
+        assert_eq!(bundle_of(Path::new("/x/Ztunes/Contents/MacOS/limusic-app")), None);
     }
 
     #[test]
     fn decides_when_to_offer() {
         let apps = Path::new("/Applications");
-        assert!(needs_move(Path::new("/Volumes/Spotless/Spotless.app"), apps));
-        assert!(needs_move(Path::new("/Users/x/Downloads/Spotless.app"), apps));
-        assert!(needs_move(Path::new("/Users/x/Applications/Spotless.app"), apps));
-        assert!(!needs_move(Path::new("/Applications/Spotless.app"), apps));
-        assert!(!needs_move(Path::new("/Applications/Music/Spotless.app"), apps));
+        assert!(needs_move(Path::new("/Volumes/Ztunes/Ztunes.app"), apps));
+        assert!(needs_move(Path::new("/Users/x/Downloads/Ztunes.app"), apps));
+        assert!(needs_move(Path::new("/Users/x/Applications/Ztunes.app"), apps));
+        assert!(!needs_move(Path::new("/Applications/Ztunes.app"), apps));
+        assert!(!needs_move(Path::new("/Applications/Music/Ztunes.app"), apps));
         let t = Path::new("/tmp/t");
-        assert!(needs_move(Path::new("/tmp/src/Spotless.app"), t));
-        assert!(!needs_move(Path::new("/tmp/t/Spotless.app"), t));
+        assert!(needs_move(Path::new("/tmp/src/Ztunes.app"), t));
+        assert!(!needs_move(Path::new("/tmp/t/Ztunes.app"), t));
     }
 
     #[test]
     fn finds_the_dmg_mount() {
         let info = "framework       : 683\n================================================\n\
-            image-path      : /Users/x/Downloads/Spotless-0.1.0.dmg\n\
+            image-path      : /Users/x/Downloads/Ztunes-0.1.0.dmg\n\
             /dev/disk6\tGUID_partition_scheme\t\n\
-            /dev/disk6s1\tApple_HFS\t/Volumes/Spotless 1\n";
-        let app = Path::new("/Volumes/Spotless 1/Spotless.app");
-        assert_eq!(dmg_mount(app, info).as_deref(), Some(Path::new("/Volumes/Spotless 1")));
-        assert_eq!(dmg_mount(Path::new("/Volumes/Spotless/Spotless.app"), info), None);
-        assert_eq!(dmg_mount(Path::new("/Users/x/Downloads/Spotless.app"), info), None);
+            /dev/disk6s1\tApple_HFS\t/Volumes/Ztunes 1\n";
+        let app = Path::new("/Volumes/Ztunes 1/Ztunes.app");
+        assert_eq!(dmg_mount(app, info).as_deref(), Some(Path::new("/Volumes/Ztunes 1")));
+        assert_eq!(dmg_mount(Path::new("/Volumes/Ztunes/Ztunes.app"), info), None);
+        assert_eq!(dmg_mount(Path::new("/Users/x/Downloads/Ztunes.app"), info), None);
     }
 }

@@ -592,7 +592,7 @@ fn lyric_gate_counts() {
 #[ignore = "hits live iTunes, Deezer and YouTube Music (paced)"]
 async fn capture_lyrics() {
     use std::sync::Arc;
-    let dir = std::env::temp_dir().join(format!("spotless-s2lyr-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ztunes-s2lyr-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let host: Arc<dyn crate::host::Host> = Arc::new(crate::host::NullHost(dir.clone()));
     let st = crate::boot::start_core(host).map_err(|e| e.to_string()).unwrap().state.clone();

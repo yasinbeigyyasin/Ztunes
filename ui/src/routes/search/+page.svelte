@@ -411,7 +411,7 @@
 		tilesError = false;
 		const fixed: Tile[] = [
 			// Spotify's order (parity3): Music · Podcasts · Audiobooks · Live events · Made for you ·
-			// New releases. Spotless has no Live events; Charts stands in for the Music tile.
+			// New releases. Ztunes has no Live events; Charts stands in for the Music tile.
 			{ title: 'Charts', color: TILE.charts, href: '/charts' },
 			{ title: 'Podcasts', color: TILE.podcasts, href: '/browse/podcasts' },
 			{ title: 'Audiobooks', color: TILE.audiobooks, href: '/browse/audiobooks' }, // stream: audiobooks

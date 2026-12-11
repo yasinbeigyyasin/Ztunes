@@ -1,4 +1,4 @@
-# Releasing Spotless
+# Releasing Ztunes
 
 Mac releases are below; iPhone (TestFlight) builds are in [their own section](#iphone-testflight).
 **To cut a release for every platform at once, follow [Cutting a release (all platforms)](#cutting-a-release-all-platforms) at the end.**
@@ -11,9 +11,9 @@ and attaches to the GitHub Release:
 
 | Asset | What it is for |
 |---|---|
-| `Spotless-<version>.dmg` | the installer for this version |
-| `Spotless.dmg` | the same file under a fixed name; the website's download button points at `releases/latest/download/Spotless.dmg` |
-| `Spotless_<version>_universal.app.tar.gz` + `.sig` | the signed update the in-app updater installs |
+| `Ztunes-<version>.dmg` | the installer for this version |
+| `Ztunes.dmg` | the same file under a fixed name; the website's download button points at `releases/latest/download/Ztunes.dmg` |
+| `Ztunes_<version>_universal.app.tar.gz` + `.sig` | the signed update the in-app updater installs |
 | `latest.json` | what installed copies poll (`releases/latest/download/latest.json`) to find an update |
 
 The release is created as a draft, filled with every asset, and only then published, so
@@ -24,7 +24,7 @@ become pre-releases, which `releases/latest` (and so the updater) skips.
 
 1. **Have an App Store Connect API key** for notarization (the `AuthKey_<KEYID>.p8` file). If
    there is none yet (account holder or admin): App Store Connect › Users and Access ›
-   Integrations › App Store Connect API › Team Keys › **+**, name it e.g. "Spotless
+   Integrations › App Store Connect API › Team Keys › **+**, name it e.g. "Ztunes
    notarization", access **Developer**, Generate, and download the `.p8` (Apple allows this
    once). Either way, copy the **Issuer ID** shown above the keys table.
 2. **Run the secrets script** on the Mac whose login keychain has the "Developer ID Application"
@@ -34,16 +34,16 @@ become pre-releases, which `releases/latest` (and so the updater) skips.
    ```
    It asks which Developer ID identity to use, a password for the exported .p12 (Enter for a
    random one), confirms the Key ID it read from the file name, asks the Issuer ID (it checks the
-   key with Apple), and the updater key (`~/.tauri/spotless-updater.key`, plus its password if it
+   key with Apple), and the updater key (`~/.tauri/ztunes-updater.key`, plus its password if it
    has one). macOS shows a
    keychain dialog to allow the private-key export: click **Allow**. Nothing is printed; it ends
    with the list of secret names it set. Re-run it any time (new certificate, rotated key).
 3. **Push the tag** for the version that is in `src-tauri/tauri.conf.json` and `Cargo.toml`, in
    the public repo's checkout (the snapshot that `scripts/publish-snapshot.sh` writes and that is
-   pushed to `fjenn/spotless`; the tag has to point at a commit there):
+   pushed to `yasinbeigyyasin/Ztunes`; the tag has to point at a commit there):
    ```bash
    cd ~/music-app/public-snapshot      # after publish-snapshot.sh and `git push origin main`
-   git tag -a v1.0.0 -m "Spotless 1.0.0"
+   git tag -a v1.0.0 -m "Ztunes 1.0.0"
    git push origin v1.0.0
    ```
    Then watch Actions › Release macOS (about 30-60 minutes; notarization is usually a few of them).
@@ -54,7 +54,7 @@ become pre-releases, which `releases/latest` (and so the updater) skips.
    (the workflow fails if either differs from the tag), commit, run `scripts/publish-snapshot.sh`
    and push the snapshot's `main`.
 2. Release notes, first found wins: `RELEASE_NOTES.md` at the repo root if it mentions the new
-   version; the annotated tag's message (`git tag -a v1.0.1 -m "Spotless 1.0.1" -m "- Fixed …"`;
+   version; the annotated tag's message (`git tag -a v1.0.1 -m "Ztunes 1.0.1" -m "- Fixed …"`;
    the lines after the first become the notes); otherwise GitHub's generated notes. The same text
    shows in the app's update prompt.
 3. Push the tag `v<version>` from the snapshot checkout. Or, from Actions › Release macOS › Run workflow, enter the tag: an
@@ -96,7 +96,7 @@ header has the details). It also accepts `NOTARY_KEY_PATH` / `NOTARY_KEY_ID` / `
 ## iPhone (TestFlight)
 
 [`.github/workflows/release-ios.yml`](../.github/workflows/release-ios.yml) builds the iPhone app
-(`ios/Encore`, bundle `app.spotlessmusic.ios`) and uploads it to App Store Connect whenever an
+(`ios/Encore`, bundle `app.ztunesmusic.ios`) and uploads it to App Store Connect whenever an
 `ios-v*` tag is pushed. Apple then processes it (usually 5-30 minutes) and it shows up in
 TestFlight. The same archive, unsigned, is also published for sideloading (below); the run
 summary names the version and build number.
@@ -112,8 +112,8 @@ release mode with LTO is the slow part):
    `app-store-connect`, destination `upload`, automatic signing), both with
    `-allowProvisioningUpdates` and the App Store Connect API key, so Xcode manages the
    certificates and profiles and the export uploads the build itself;
-5. packages the archived app **unsigned** as `Spotless.ipa` (development signature and embedded
-   profile stripped, `Payload/Spotless.app`) and, after the upload, publishes it on a GitHub
+5. packages the archived app **unsigned** as `Ztunes.ipa` (development signature and embedded
+   profile stripped, `Payload/Ztunes.app`) and, after the upload, publishes it on a GitHub
    **pre-release** named after the tag (see Sideloading);
 6. removes the key file and the temporary keychain, also when the run fails.
 
@@ -140,30 +140,30 @@ No tests run in this job (unit, UI and E2E tests run locally: `ios/Encore/script
 
 ### Sideloading (SideStore / AltStore / Sideloadly)
 
-Spotless is never going on the App Store. People get the full iPhone app (this one, bundle
-`app.spotlessmusic.ios`) by sideloading it from the main release, like Tubeless:
+Ztunes is never going on the App Store. People get the full iPhone app (this one, bundle
+`app.ztunesmusic.ios`) by sideloading it from the main release, like Tubeless:
 
 - Every `v*` tag also starts release-ios.yml. It builds the same archive (no TestFlight upload),
   with `CFBundleShortVersionString` = the tag's `x.y.z` (`v1.0.4-rc.15` → `1.0.4`) and
   `CFBundleVersion` = `CURRENT_PROJECT_VERSION` from project.yml, strips the signature, waits for
-  the release release-mac.yml creates, and attaches `Spotless.ipa` (stable name),
-  `Spotless-<version>.ipa` and `altstore.json` (an AltStore source for that build, written by
+  the release release-mac.yml creates, and attaches `Ztunes.ipa` (stable name),
+  `Ztunes-<version>.ipa` and `altstore.json` (an AltStore source for that build, written by
   [`scripts/ci/altstore-source.rb`](../scripts/ci/altstore-source.rb) from the IPA's own
   Info.plist and size), then rewrites `SHA256SUMS`. It never touches the release's latest flag.
   It fails the run (red) if the IPA cannot be packaged, so a release without iPhone files is
-  visible. Runs only on `fjenn/spotless` (editions built from it skip it).
+  visible. Runs only on `yasinbeigyyasin/Ztunes` (editions built from it skip it).
 - The public links: AltStore/SideStore source
-  `https://github.com/fjenn/spotless/releases/latest/download/altstore.json`, Sideloadly file
-  `releases/latest/download/Spotless.ipa`, guide https://opena.tech/spotless/iphone.
+  `https://github.com/yasinbeigyyasin/Ztunes/releases/latest/download/altstore.json`, Sideloadly file
+  `releases/latest/download/Ztunes.ipa`, guide https://opena.tech/ztunes/iphone.
 - Every `ios-v*` run still creates the hidden pre-release `ios-v<version>-<build>` with
-  `Spotless.ipa`, `Spotless-<version>-<build>.ipa` and `altstore.json`, pre-release and never latest.
+  `Ztunes.ipa`, `Ztunes-<version>-<build>.ipa` and `altstore.json`, pre-release and never latest.
 - Dry run (proves the IPA builds, publishes nothing): Actions › Release iOS › Run workflow on a
   branch with `tag` = a `v*` tag (it need not exist), `testflight` off, `dry_run` on. The IPAs and
-  `altstore.json` come back as the `Spotless-ipa` run artifact.
+  `altstore.json` come back as the `Ztunes-ipa` run artifact.
 
 Packaging the IPA never blocks TestFlight (it may fail on its own and only warns). If publishing
 fails after a successful upload, a full re-run would hit "build number already used"; instead
-download the `Spotless-ipa` artifact the run keeps in that case and attach it (`gh release upload`), or bump the build and tag again.
+download the `Ztunes-ipa` artifact the run keeps in that case and attach it (`gh release upload`), or bump the build and tag again.
 
 ### One-time setup
 
@@ -177,15 +177,15 @@ download the `Spotless-ipa` artifact the run keeps in that case and attach it (`
   Connect › Users and Access › Integrations › Team Keys › **+**. To leave the Mac's notarization
   key as it is, store the new one separately; the iOS workflow prefers it when both are set:
   ```bash
-  base64 -i ~/Downloads/AuthKey_<KEYID>.p8 | gh secret set APPLE_IOS_API_KEY --repo fjenn/spotless
-  gh secret set APPLE_IOS_API_KEY_ID --repo fjenn/spotless --body <KEYID>
+  base64 -i ~/Downloads/AuthKey_<KEYID>.p8 | gh secret set APPLE_IOS_API_KEY --repo yasinbeigyyasin/Ztunes
+  gh secret set APPLE_IOS_API_KEY_ID --repo yasinbeigyyasin/Ztunes --body <KEYID>
   ```
   (Same team, so the Issuer ID stays `APPLE_API_ISSUER_ID`.)
 - **Team ID** (optional). Without it, the job reads the team from App Store Connect (the bundle
   ID's App ID prefix, `scripts/ci/asc-team-id.rb`). To pin it, add a repository **variable**
   (not a secret): Settings › Secrets and variables › Actions › Variables › `APPLE_TEAM_ID` = the
   10-character team ID, or
-  `gh variable set APPLE_TEAM_ID --repo fjenn/spotless --body <TEAMID>`.
+  `gh variable set APPLE_TEAM_ID --repo yasinbeigyyasin/Ztunes --body <TEAMID>`.
 
 | Secret / variable | Needed | Contents |
 |---|---|---|
@@ -201,7 +201,7 @@ download the `Spotless-ipa` artifact the run keeps in that case and attach it (`
 
 If no Admin/App Manager key can be used, sign manually instead of with cloud signing: export the
 **Apple Distribution** identity (certificate + private key) as a .p12 from the Mac that has it,
-download the **App Store** provisioning profile for `app.spotlessmusic.ios`, and store both as
+download the **App Store** provisioning profile for `app.ztunesmusic.ios`, and store both as
 secrets (`IOS_DISTRIBUTION_CERTIFICATE` + `_PASSWORD`, `IOS_PROVISIONING_PROFILE`, base64). The
 workflow would then import the .p12 into its temporary keychain (as release-mac.yml does), copy
 the profile to `~/Library/MobileDevice/Provisioning Profiles/`, archive with
@@ -222,32 +222,32 @@ needs no files that expire.
 ## Local iPhone release (still works)
 
 Run `scripts/build-ios-core.sh --release --device` at the repo root, then in `ios/Encore`:
-`xcodebuild -scheme Encore -configuration Release -destination generic/platform=iOS -archivePath build/Spotless.xcarchive -allowProvisioningUpdates archive`,
-then `xcodebuild -exportArchive -archivePath build/Spotless.xcarchive -exportOptionsPlist <copy of ExportOptions.plist with teamID set> -exportPath build/export -allowProvisioningUpdates`.
+`xcodebuild -scheme Encore -configuration Release -destination generic/platform=iOS -archivePath build/Ztunes.xcarchive -allowProvisioningUpdates archive`,
+then `xcodebuild -exportArchive -archivePath build/Ztunes.xcarchive -exportOptionsPlist <copy of ExportOptions.plist with teamID set> -exportPath build/export -allowProvisioningUpdates`.
 
-## The other Spotless repos (keep them current)
+## The other Ztunes repos (keep them current)
 
 Everything starts in this working copy (private, on this Mac only). Two GitHub repos follow it:
 
 | Repo | What it is | How it is updated |
 |---|---|---|
-| `fjenn/spotless` | The open-source app (Mac, iPhone, Windows, Linux) | `scripts/publish-snapshot.sh`, then push `~/music-app/public-snapshot` main |
-| `fjenn/spotless-appstore` | The App Store edition (iPhone only, bundle `app.spotlessapp.ios`, no import or sign-in); its own source of truth, real history | In `~/spotless-appstore`: `scripts/appstore/sync.sh` brings fjenn/spotless's `crates/`, `ios/Encore/Encore` and `ios/EncoreCore` changes over as a PR (CI compiles the app unsigned); merge it when green. The old private mirror is backed up at `~/music-app/backups/spotless-appstore-private.git`. |
+| `yasinbeigyyasin/Ztunes` | The open-source app (Mac, iPhone, Windows, Linux) | `scripts/publish-snapshot.sh`, then push `~/music-app/public-snapshot` main |
+| `yasinbeigyyasin/Ztunes-appstore` | The App Store edition (iPhone only, bundle `app.ztunesapp.ios`, no import or sign-in); its own source of truth, real history | In `~/ztunes-appstore`: `scripts/appstore/sync.sh` brings yasinbeigyyasin/Ztunes's `crates/`, `ios/Encore/Encore` and `ios/EncoreCore` changes over as a PR (CI compiles the app unsigned); merge it when green. The old private mirror is backed up at `~/music-app/backups/ztunes-appstore-private.git`. |
 
 After every iPhone or core change: publish the snapshot first, then run the App Store sync.
 
 ## Cutting a release (all platforms)
 
-One `v*` tag on `fjenn/spotless` builds every platform onto **one** GitHub release. Stable names
-(link them as `https://github.com/fjenn/spotless/releases/latest/download/<name>`):
+One `v*` tag on `yasinbeigyyasin/Ztunes` builds every platform onto **one** GitHub release. Stable names
+(link them as `https://github.com/yasinbeigyyasin/Ztunes/releases/latest/download/<name>`):
 
 | Platform | Stable name | Versioned copies / extras | Workflow |
 |---|---|---|---|
-| Mac | `Spotless.dmg` | `Spotless-<v>.dmg`, updater `.app.tar.gz` + `.sig`, `latest.json` | release-mac.yml (creates the release) |
-| Windows | `Spotless-Setup.exe` | `Spotless-<v>-Setup.exe` + `.sig` | release-windows.yml (tag push) |
-| Linux | `Spotless.AppImage`, `Spotless_amd64.deb` | `Spotless.AppImage.sig`, `Spotless.x86_64.rpm` | release-linux.yml (after Release macOS) |
-| Android | `Spotless-android.apk` | `Spotless-<v>-android-{arm64,armv7,x86_64,universal}.apk` | release-android.yml (tag push, waits for the release) |
-| iPhone | `Spotless.ipa` | `Spotless-<v>.ipa`, `altstore.json` | release-ios.yml (tag push, waits for the release) |
+| Mac | `Ztunes.dmg` | `Ztunes-<v>.dmg`, updater `.app.tar.gz` + `.sig`, `latest.json` | release-mac.yml (creates the release) |
+| Windows | `Ztunes-Setup.exe` | `Ztunes-<v>-Setup.exe` + `.sig` | release-windows.yml (tag push) |
+| Linux | `Ztunes.AppImage`, `Ztunes_amd64.deb` | `Ztunes.AppImage.sig`, `Ztunes.x86_64.rpm` | release-linux.yml (after Release macOS) |
+| Android | `Ztunes-android.apk` | `Ztunes-<v>-android-{arm64,armv7,x86_64,universal}.apk` | release-android.yml (tag push, waits for the release) |
+| iPhone | `Ztunes.ipa` | `Ztunes-<v>.ipa`, `altstore.json` | release-ios.yml (tag push, waits for the release) |
 | all | `SHA256SUMS` | | release-checksums.yml (after Linux/Windows/Android/iOS) |
 
 Steps (`V` is the new version, e.g. `1.0.4-rc.15` or `1.0.5`):
@@ -260,7 +260,7 @@ Steps (`V` is the new version, e.g. `1.0.4-rc.15` or `1.0.5`):
    sed -i '' -E "/^\[workspace.package\]/,/^\[/ s/^version = \".*\"/version = \"$V\"/" Cargo.toml
    cargo update --workspace --offline          # Cargo.lock follows
    ```
-   Add `## Spotless $V` at the top of `RELEASE_NOTES.md` (every platform, iPhone included).
+   Add `## Ztunes $V` at the top of `RELEASE_NOTES.md` (every platform, iPhone included).
    Android takes its version from tauri.conf.json. The iPhone IPA takes `x.y.z` from the tag and
    its build number from `ios/Encore/project.yml`; only for a TestFlight build in the same go, also
    set `MARKETING_VERSION` / raise `CURRENT_PROJECT_VERSION` there. Commit.
@@ -272,35 +272,35 @@ Steps (`V` is the new version, e.g. `1.0.4-rc.15` or `1.0.5`):
 4. **Tag** in the snapshot and push the tag (this starts macOS, Windows, Android and iOS):
    ```bash
    cd ~/music-app/public-snapshot
-   git tag -a "v$V" -m "Spotless $V"
+   git tag -a "v$V" -m "Ztunes $V"
    git push origin "v$V"
    ```
    Optional TestFlight build of the same commit: `git tag ios-v<MARKETING_VERSION>-<BUILD>` and push it.
-5. **Wait** (about 60-90 minutes; `gh run list -R fjenn/spotless --limit 10`): Release macOS
+5. **Wait** (about 60-90 minutes; `gh run list -R yasinbeigyyasin/Ztunes --limit 10`): Release macOS
    (~45 min, creates the release; a `-rc`/`-beta` tag comes out as pre-release), Release Windows,
    Release Android and Release iOS (each attaches once the release exists), then Release Linux
    (after macOS) and Release checksums. All must be green. Then check the release has every file:
    ```bash
-   gh release view "v$V" -R fjenn/spotless --json assets --jq '.assets[].name' | sort
-   # must include: Spotless.dmg Spotless-Setup.exe Spotless.AppImage Spotless_amd64.deb
-   #               Spotless-android.apk Spotless.ipa altstore.json SHA256SUMS latest.json
+   gh release view "v$V" -R yasinbeigyyasin/Ztunes --json assets --jq '.assets[].name' | sort
+   # must include: Ztunes.dmg Ztunes-Setup.exe Ztunes.AppImage Ztunes_amd64.deb
+   #               Ztunes-android.apk Ztunes.ipa altstore.json SHA256SUMS latest.json
    ```
    A missing platform: re-run that workflow from Actions with the tag (Release Android/iOS/Linux/
    Windows › Run workflow, `tag` = `v$V`); then Release checksums › Run workflow with the tag.
 6. **Test** before it goes public: Actions › E2E (Windows, Linux) with `tag` = `v$V`, and
    E2E updater with `from` = the current latest tag, `to` = `v$V`
-   (`gh workflow run e2e.yml -R fjenn/spotless -f tag=v$V`;
-   `gh workflow run e2e-update.yml -R fjenn/spotless -f from=v<previous> -f to=v$V`).
+   (`gh workflow run e2e.yml -R yasinbeigyyasin/Ztunes -f tag=v$V`;
+   `gh workflow run e2e-update.yml -R yasinbeigyyasin/Ztunes -f from=v<previous> -f to=v$V`).
 7. **Mark it latest** (pre-release tags are skipped by `releases/latest` until then):
    ```bash
-   gh release edit "v$V" -R fjenn/spotless --prerelease=false --latest
-   for f in Spotless.dmg Spotless-Setup.exe Spotless.AppImage Spotless_amd64.deb Spotless-android.apk Spotless.ipa altstore.json latest.json; do
-     printf '%s ' "$f"; curl -sIL -o /dev/null -w '%{http_code} %{url_effective}\n' "https://github.com/fjenn/spotless/releases/latest/download/$f"
+   gh release edit "v$V" -R yasinbeigyyasin/Ztunes --prerelease=false --latest
+   for f in Ztunes.dmg Ztunes-Setup.exe Ztunes.AppImage Ztunes_amd64.deb Ztunes-android.apk Ztunes.ipa altstore.json latest.json; do
+     printf '%s ' "$f"; curl -sIL -o /dev/null -w '%{http_code} %{url_effective}\n' "https://github.com/yasinbeigyyasin/Ztunes/releases/latest/download/$f"
    done   # every line 200 and pointing at v$V
    ```
    Installed Mac/Windows/Linux/Android apps now see the update; AltStore/SideStore users see the
    new iPhone version in the source.
-8. **Website** (opena.tech): every Spotless download link there is `releases/latest/download/<stable name>`
-   (iPhone: the /spotless/iphone guide), so nothing changes per release.
-9. **Publik edition** (`~/spotless-publik`, optional): `publik/sync.sh`, then `publik/release.sh v$V.1`.
-   release-ios.yml and release-android.yml skip `v*` tags there (only `fjenn/spotless` runs them).
+8. **Website** (opena.tech): every Ztunes download link there is `releases/latest/download/<stable name>`
+   (iPhone: the /ztunes/iphone guide), so nothing changes per release.
+9. **Publik edition** (`~/ztunes-publik`, optional): `publik/sync.sh`, then `publik/release.sh v$V.1`.
+   release-ios.yml and release-android.yml skip `v*` tags there (only `yasinbeigyyasin/Ztunes` runs them).

@@ -1,11 +1,11 @@
 name: Idea or request
-description: Something you wish Spotless did.
+description: Something you wish Ztunes did.
 labels: [enhancement]
 body:
   - type: textarea
     id: idea
     attributes:
-      label: What would you like Spotless to do?
+      label: What would you like Ztunes to do?
       description: >
         Rough is fine. If it is easier to say what annoys you today than to
         describe the fix, say that instead.

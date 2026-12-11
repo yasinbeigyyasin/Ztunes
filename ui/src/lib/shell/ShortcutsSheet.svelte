@@ -2,7 +2,7 @@
 	/** Keyboard shortcuts sheet (overlays.md, re-measured live in compare/PARITY-AUDIT.md P2-15):
 	 *  ⌘/ or ?, 570px, #1f1f1f; a compact header (title 24/700 with the X on its line, the toggle
 	 *  hint, a divider), sections 20/700, 14px rows with kbd chips; "Shift" is spelled out like
-	 *  Spotify. Keys are Spotless's real bindings (shortcuts.ts + native menu). */
+	 *  Spotify. Keys are Ztunes's real bindings (shortcuts.ts + native menu). */
 	import Modal from '$lib/kit/Modal.svelte';
 	import Icon from '$lib/kit/Icon.svelte';
 	import XIcon from 'phosphor-svelte/lib/XIcon';

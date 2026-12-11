@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spotless logo, round 2: 12 explorations + 3 refined finalists (review sheets only, nothing ships).
+"""Ztunes logo, round 2: 12 explorations + 3 refined finalists (review sheets only, nothing ships).
 
     python3 scripts/brand/round2.py <out dir>
 

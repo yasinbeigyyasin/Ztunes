@@ -10,7 +10,7 @@
 //!    MusicBrainz asks for at most one call a second and a User-Agent naming the app.
 //! 2. **Last.fm** `track.getTopTags` (a free key) when a key is configured: per-track tags, the
 //!    only source with moods. No key ships with the app, so this is off unless the build sets
-//!    `SPOTLESS_LASTFM_API_KEY` or the `lastfm_api_key` setting holds one.
+//!    `ZTUNES_LASTFM_API_KEY` or the `lastfm_api_key` setting holds one.
 //! 3. **Deezer** album genres (no key): coarse, but every track has them. Used when nothing above
 //!    gave the track a genre.
 //!
@@ -476,7 +476,7 @@ pub fn library_chips(tracks: &[(String, Vec<&'static str>)]) -> Vec<Chip> {
 
 // ── Sources (network) ──────────────────────────────────────────────────────────────────────────
 
-const UA: &str = concat!("Spotless/", env!("CARGO_PKG_VERSION"), " (desktop music player)");
+const UA: &str = concat!("Ztunes/", env!("CARGO_PKG_VERSION"), " (desktop music player)");
 /// Cached answers are kept this long (genres barely move).
 const TTL: i64 = 90 * 24 * 3600;
 
@@ -716,7 +716,7 @@ pub fn cached_sources(db: &Db, s: &SongItem) -> (TrackSources, bool) {
 pub fn lastfm_key(db: &Db) -> Option<String> {
     db.get_setting("lastfm_api_key")
         .filter(|k| !k.trim().is_empty())
-        .or_else(|| option_env!("SPOTLESS_LASTFM_API_KEY").map(str::to_owned))
+        .or_else(|| option_env!("ZTUNES_LASTFM_API_KEY").map(str::to_owned))
 }
 
 // ── The Liked Songs answer ─────────────────────────────────────────────────────────────────────

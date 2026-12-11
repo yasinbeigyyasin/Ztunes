@@ -1023,7 +1023,7 @@ const handlers: Record<string, (a: Args) => unknown> = {
 		return { ...db.privateSession };
 	},
 	lib_migrate_legacy: () => ({ already: true, saved: 0, pins: 0, recent: 0 }),
-	lib_export: () => ({ path: '~/Downloads/Spotless Library.zip', likedSongs: db.liked.length, playlists: db.playlists.length, files: [] }),
+	lib_export: () => ({ path: '~/Downloads/Ztunes Library.zip', likedSongs: db.liked.length, playlists: db.playlists.length, files: [] }),
 
 	// podcasts
 	podcast_search: () => {
@@ -1202,8 +1202,8 @@ const handlers: Record<string, (a: Args) => unknown> = {
 	can_self_update: () => false,
 	open_external: (a) => void window.open(a.url, '_blank', 'noopener'),
 	quit_app: () => null,
-	diagnostics: () => 'Spotless dev mock — no backend',
-	diagnostics_summary: () => 'Spotless dev mock',
+	diagnostics: () => 'Ztunes dev mock — no backend',
+	diagnostics_summary: () => 'Ztunes dev mock',
 	save_diagnostics: () => null,
 	network_reachable: () => true,
 	log_ui: () => null,
@@ -1230,7 +1230,7 @@ function plugin(cmd: string, a: Args): unknown {
 			if (op === 'get_all_windows') return ['main'];
 			return null;
 		case 'app':
-			return { version: '0.1.0-dev', name: 'Spotless', tauri_version: '2.0.0', identifier: 'app.spotless.desktop' }[op] ?? null;
+			return { version: '0.1.0-dev', name: 'Ztunes', tauri_version: '2.0.0', identifier: 'app.ztunes.desktop' }[op] ?? null;
 		case 'updater':
 			return null; // check → no update
 		case 'clipboard-manager':
@@ -1309,7 +1309,7 @@ export function installDevMock() {
 	w.__ENCORE_DEVMOCK__ = { db, player, podcasts, settings, handlers, emit, downloads: dl.control };
 	console.info(
 		`%c[devmock]%c browser mock backend on: ${pool.length} songs, ${db.playlists.length} playlists, ${Object.keys(fx).length} fixtures. Inspect window.__ENCORE_DEVMOCK__.`,
-		'color:#ff2d7a;font-weight:bold',
+		'color:#fe3535;font-weight:bold',
 		''
 	);
 }

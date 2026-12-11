@@ -21,8 +21,8 @@ use super::{upsert_peer, Engine, Group, Peer, LAN_BATCH};
 const MAX_FRAME: usize = 64 << 20;
 const IO_TIMEOUT: Duration = Duration::from_secs(20);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(3);
-const ID_JOIN: &[u8] = b"spotless-sync join";
-const ID_HOST: &[u8] = b"spotless-sync host";
+const ID_JOIN: &[u8] = b"ztunes-sync join";
+const ID_HOST: &[u8] = b"ztunes-sync host";
 
 /// Who a device is, as it introduces itself.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -260,9 +260,9 @@ struct PakeKeys {
 
 fn pake_keys(k: &[u8]) -> PakeKeys {
     PakeKeys {
-        confirm_join: crypto::derive(k, "spotless-sync v1 confirm join"),
-        confirm_host: crypto::derive(k, "spotless-sync v1 confirm host"),
-        sealed: BoxKey::raw(crypto::derive(k, "spotless-sync v1 pairing box")),
+        confirm_join: crypto::derive(k, "ztunes-sync v1 confirm join"),
+        confirm_host: crypto::derive(k, "ztunes-sync v1 confirm host"),
+        sealed: BoxKey::raw(crypto::derive(k, "ztunes-sync v1 pairing box")),
     }
 }
 
@@ -368,11 +368,11 @@ pub fn peer_addr(p: &Peer) -> Option<String> {
     Some(join_addr(p.addr.as_deref()?, p.port?))
 }
 
-/// What the QR code holds: `spotless://pair?v=1&code=…&addr=ip:port,…&dev=…&name=…`.
+/// What the QR code holds: `ztunes://pair?v=1&code=…&addr=ip:port,…&dev=…&name=…`.
 pub fn qr_payload(code: &str, addrs: &[String], port: u16, dev: &str, name: &str) -> String {
     let addr: Vec<String> = addrs.iter().map(|a| join_addr(a, port)).collect();
     format!(
-        "spotless://pair?v=1&code={code}&addr={}&dev={dev}&name={}",
+        "ztunes://pair?v=1&code={code}&addr={}&dev={dev}&name={}",
         urlencoding::encode(&addr.join(",")),
         urlencoding::encode(name)
     )
@@ -386,7 +386,7 @@ pub struct Qr {
 }
 
 pub fn parse_qr(s: &str) -> Option<Qr> {
-    let q = s.trim().strip_prefix("spotless://pair?")?;
+    let q = s.trim().strip_prefix("ztunes://pair?")?;
     let mut code = None;
     let mut addrs = Vec::new();
     let mut dev = None;

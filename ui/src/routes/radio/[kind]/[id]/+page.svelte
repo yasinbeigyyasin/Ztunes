@@ -120,7 +120,7 @@
 
 	// ── Save: the radio as one of your playlists (Spotify's "Save to Your Library"). The playlist
 	// made from this radio is remembered, so the button stays filled while it exists.
-	const SAVED_KEY = 'spotless.radioSaves';
+	const SAVED_KEY = 'ztunes.radioSaves';
 	function savedMap(): Record<string, string> {
 		try {
 			return JSON.parse(localStorage.getItem(SAVED_KEY) ?? '{}') ?? {};
@@ -200,7 +200,7 @@
 		{title}
 		image={art}
 		description={radio?.description}
-		owner={{ name: 'Spotless', logo: true }}
+		owner={{ name: 'Ztunes', logo: true }}
 		{details}
 		bind:tintOut={tint}
 	>

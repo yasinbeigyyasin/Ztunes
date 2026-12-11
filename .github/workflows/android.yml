@@ -87,7 +87,7 @@ jobs:
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "building Spotless $VERSION for Android${TAG:+ (release $TAG)}"
+          echo "building Ztunes $VERSION for Android${TAG:+ (release $TAG)}"
 
       # Three release target dirs with LTO need more than the runner's free 14 GB.
       - name: Free disk space
@@ -151,7 +151,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "${ANDROID_KEYSTORE:-}" ]; then
-            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/spotless-release.jks"
+            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/ztunes-release.jks"
             printf '%s' "$ANDROID_KEYSTORE" | base64 -d > "$ANDROID_KEYSTORE_FILE"
             trap 'rm -f "$ANDROID_KEYSTORE_FILE"' EXIT
             echo "signing the release APKs with the release key"
@@ -170,14 +170,14 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Spotless-android-apks
+          name: Ztunes-android-apks
           path: ${{ runner.temp }}/dist/
           retention-days: 7
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Spotless-android-debug-apks
+          name: Ztunes-android-debug-apks
           path: |
             android/app/build/outputs/apk/debug/app-x86_64-debug.apk
             android/app/build/outputs/apk/debug/app-universal-debug.apk
@@ -244,7 +244,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: Spotless-android-debug-apks
+          name: Ztunes-android-debug-apks
           path: ${{ runner.temp }}/apks
 
       - name: Enable KVM

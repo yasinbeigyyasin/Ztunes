@@ -3,18 +3,18 @@
 @@ -21,7 +21,7 @@
  
  export const LEGAL: Partial<Record<string, AppLegal>> = {
-   spotless: {
+   ztunes: {
 -    updated: "November 16, 2026",
 +    updated: "November 17, 2026",
      privacy: {
-       title: "Spotless privacy policy",
-       intro: "Applies to Spotless for Mac and iPhone.",
+       title: "Ztunes privacy policy",
+       intro: "Applies to Ztunes for Mac and iPhone.",
 @@ -29,7 +29,8 @@
          <>
            <p className="mt-8 text-[18px] leading-relaxed text-ink">
-             <strong>In short: Spotless collects no data.</strong> There is no account, no analytics, no advertising, no tracking and no crash reporting.
--            The developer runs no server and receives nothing from the app. Everything you do in Spotless stays on your device.
-+            The developer receives nothing from the app. Everything you do in Spotless stays on your devices; if you turn on device sync, it travels between
+             <strong>In short: Ztunes collects no data.</strong> There is no account, no analytics, no advertising, no tracking and no crash reporting.
+-            The developer runs no server and receives nothing from the app. Everything you do in Ztunes stays on your device.
++            The developer receives nothing from the app. Everything you do in Ztunes stays on your devices; if you turn on device sync, it travels between
 +            them end-to-end encrypted, and not even the sync relay can read it.
            </p>
  
@@ -23,8 +23,8 @@
              <li>Your listening history, listening stats and the mixes and recommendations made from them. They are worked out on the device.</li>
              <li>Downloads, settings and the app&apos;s caches.</li>
            </Ul>
--          <p className="mt-4">Spotless never uploads this data. Deleting the app deletes it.</p>
-+          <p className="mt-4">Spotless never uploads this data in a form anyone else can read (see Device sync below). Deleting the app deletes it.</p>
+-          <p className="mt-4">Ztunes never uploads this data. Deleting the app deletes it.</p>
++          <p className="mt-4">Ztunes never uploads this data in a form anyone else can read (see Device sync below). Deleting the app deletes it.</p>
  
            <H>Services the app contacts</H>
            <p className="mt-4">
@@ -58,4 +58,4 @@
 +
            <H>Diagnostics</H>
            <p className="mt-4">
-             Spotless keeps a log file on your device to help fix problems. It is never sent anywhere. If you report a bug, you can choose to copy diagnostic
+             Ztunes keeps a log file on your device to help fix problems. It is never sent anywhere. If you report a bug, you can choose to copy diagnostic

@@ -10,7 +10,7 @@
 # Output, all inside the Gradle library module android/core:
 #   src/main/jniLibs/<abi>/libencore_ffi.so      the core (crates/ffi as a cdylib)
 #   src/main/jniLibs/<abi>/libmpv.so + FFmpeg    mpv-android's own build, fetched once (see MPV_TAG)
-#   src/main/kotlin/app/spotless/core/ffi/encore_ffi.kt   UniFFI bindings (committed)
+#   src/main/kotlin/app/ztunes/core/ffi/encore_ffi.kt   UniFFI bindings (committed)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -132,9 +132,9 @@ gen="$CARGO_TARGET_DIR/uniffi-kotlin"
 rm -rf "$gen" && mkdir -p "$gen"
 "$CARGO_TARGET_DIR/debug/uniffi-bindgen" generate --library "$bindings_from" \
   --language kotlin --no-format --out-dir "$gen"
-[ -s "$gen/app/spotless/core/ffi/encore_ffi.kt" ] || { echo "uniffi-bindgen generated no Kotlin bindings from $bindings_from" >&2; exit 1; }
-dest="$module/src/main/kotlin/app/spotless/core/ffi"
+[ -s "$gen/app/ztunes/core/ffi/encore_ffi.kt" ] || { echo "uniffi-bindgen generated no Kotlin bindings from $bindings_from" >&2; exit 1; }
+dest="$module/src/main/kotlin/app/ztunes/core/ffi"
 mkdir -p "$dest"
-cmp -s "$gen/app/spotless/core/ffi/encore_ffi.kt" "$dest/encore_ffi.kt" \
-  || cp "$gen/app/spotless/core/ffi/encore_ffi.kt" "$dest/encore_ffi.kt"
+cmp -s "$gen/app/ztunes/core/ffi/encore_ffi.kt" "$dest/encore_ffi.kt" \
+  || cp "$gen/app/ztunes/core/ffi/encore_ffi.kt" "$dest/encore_ffi.kt"
 echo "built $jni (${abis[*]}, $profile) and $dest/encore_ffi.kt"

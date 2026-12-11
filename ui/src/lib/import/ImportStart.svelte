@@ -12,7 +12,7 @@
 	 *
 	 * Used by the first-run step (Welcome.svelte, which hands the read over to the import dialog)
 	 * and by the import dialog itself when nothing has been read yet. The user signs in to Spotify
-	 * in their own browser; Spotless never sees it.
+	 * in their own browser; Ztunes never sees it.
 	 */
 	import { open as pickFile } from '@tauri-apps/plugin-dialog';
 	import Icon from '$lib/kit/Icon.svelte';

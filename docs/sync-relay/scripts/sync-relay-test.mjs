@@ -1,4 +1,4 @@
-// Spotless sync relay: handler tests against the in-memory store. `npm run sync:test`.
+// Ztunes sync relay: handler tests against the in-memory store. `npm run sync:test`.
 // jiti loads the TypeScript modules the route uses, so this tests the real code without Next.
 import assert from "node:assert/strict";
 import { createJiti } from "jiti";

@@ -1,17 +1,17 @@
-// WebdriverIO against the INSTALLED Spotless app.
+// WebdriverIO against the INSTALLED Ztunes app.
 //   Linux:   tauri-driver (Tauri's WebDriver server) → WebKitWebDriver drives WebKitGTK.
 //   Windows: the app is started with WebView2's remote-debugging port open, and msedgedriver
 //            attaches to it (Microsoft's documented WebView2 route). tauri-driver's own launch mode
 //            never saw the DevTools port on the runner (msedgedriver: "DevToolsActivePort file
 //            doesn't exist"), so the app is launched here and attached to instead.
-//   SPOTLESS_APP   the installed binary (Spotless.exe / the AppImage / /usr/bin/spotless)
+//   ZTUNES_APP   the installed binary (Ztunes.exe / the AppImage / /usr/bin/ztunes)
 //   E2E_OUT        where screenshots and results go
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const APP = process.env.SPOTLESS_APP;
+const APP = process.env.ZTUNES_APP;
 const OUT = path.resolve(process.env.E2E_OUT || 'out');
 const RESULTS = path.join(OUT, 'results.jsonl');
 const WIN = process.platform === 'win32';
@@ -59,7 +59,7 @@ export const config = {
 	mochaOpts: { ui: 'bdd', timeout: 300_000 },
 
 	async onPrepare() {
-		if (!APP || !fs.existsSync(APP)) throw new Error(`SPOTLESS_APP not found: ${APP}`);
+		if (!APP || !fs.existsSync(APP)) throw new Error(`ZTUNES_APP not found: ${APP}`);
 		fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
 		fs.writeFileSync(RESULTS, '');
 		if (WIN) {
@@ -123,7 +123,7 @@ export const config = {
 				)
 			: {};
 		const md = [
-			`## Spotless E2E (${process.platform}) — ${rows.filter((r) => r.passed === true).length}/${rows.length} passed, ${rows.filter((r) => r.passed === 'skip').length} by proxy`,
+			`## Ztunes E2E (${process.platform}) — ${rows.filter((r) => r.passed === true).length}/${rows.length} passed, ${rows.filter((r) => r.passed === 'skip').length} by proxy`,
 			'',
 			'| area | feature | result | notes |',
 			'|---|---|---|---|',

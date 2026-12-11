@@ -1,62 +1,62 @@
-## Spotless 1.0.5
+## Ztunes 1.0.5
 
-- Every platform in one release: Mac, Windows, Linux, Android and now iPhone. Spotless for iPhone is the full app; it is not on the App Store, so install `Spotless.ipa` with AltStore, SideStore or Sideloadly (see the README). Add the AltStore source to get updates.
+- Every platform in one release: Mac, Windows, Linux, Android and now iPhone. Ztunes for iPhone is the full app; it is not on the App Store, so install `Ztunes.ipa` with AltStore, SideStore or Sideloadly (see the README). Add the AltStore source to get updates.
 - Android matches the iPhone app more closely: a playlist's Play button keeps the sort you picked even before the page has loaded, the sort sheet's check mark sits where it should, scrubber times no longer jitter, Made for you covers have rounded shadows, and screen readers get the same actions on tracks, search results and library rows.
 
-## Spotless 1.0.4-rc.14
+## Ztunes 1.0.4-rc.14
 
-- New: Spotless for Android (Android 8 and later). Same app as on iPhone. Download `Spotless-android.apk`, open it and allow the install; it updates itself from then on. First Android release.
-- Downloads: when YouTube limits how much you can download, Spotless now says so and carries on by itself after a pause. It used to show "No internet connection available" and get stuck part-way through a playlist.
+- New: Ztunes for Android (Android 8 and later). Same app as on iPhone. Download `Ztunes-android.apk`, open it and allow the install; it updates itself from then on. First Android release.
+- Downloads: when YouTube limits how much you can download, Ztunes now says so and carries on by itself after a pause. It used to show "No internet connection available" and get stuck part-way through a playlist.
 - Queue: when you start a playlist or album in the middle, "Show earlier songs" above Now playing lists the songs before the one you picked, and a click plays one.
 
-## Spotless 1.0.4-rc.13 (test build)
+## Ztunes 1.0.4-rc.13 (test build)
 
 - Queue: when you start a playlist or album in the middle, "Show earlier songs" above Now playing lists the songs before the one you picked, and a click plays one.
 
-## Spotless 1.0.4-rc.12
+## Ztunes 1.0.4-rc.12
 
 - Windows and Linux downloads are now on the latest release (Windows installer not code-signed yet).
 - Fedora 45 and other newer Linux distributions: the .rpm starts again (OpenSSL is built into the app).
 
-## Spotless 1.0.4-rc.11 (test build)
+## Ztunes 1.0.4-rc.11 (test build)
 
 - Windows and Linux: the tray menu's "now playing" row follows every song and podcast (it could read "Nothing playing" while something played).
 
-## Spotless 1.0.4-rc.10 (test build)
+## Ztunes 1.0.4-rc.10 (test build)
 
 - Behind a corporate or system HTTP proxy, songs play again: the app's own local stream links no longer go through the proxy (every track used to fail).
 - When a song can't be played, the message stays on screen longer (12 seconds), so it isn't missed.
 - Windows: no more log noise from a harmless browser warning every few seconds.
 
-## Spotless 1.0.4-rc.9 (test build)
+## Ztunes 1.0.4-rc.9 (test build)
 
-- Offline, or where YouTube is blocked, playback no longer goes through a crash path in its last-resort fallback: Spotless sees YouTube can't be reached and says so.
+- Offline, or where YouTube is blocked, playback no longer goes through a crash path in its last-resort fallback: Ztunes sees YouTube can't be reached and says so.
 - Browse all: tile names never split mid-word ("Podcasts", "Audiobooks"); a tile that is too narrow shrinks its title instead.
 - Local files can be added to Liked Songs from the player bar and the Now Playing panel, like any other song.
 - Browse › Podcasts › Search podcasts opens search for shows with the cursor in the search box.
 - Linux: the .deb and .rpm now pull in libEGL, which the app needs to start; the AppImage needs it from the system (every desktop has it; minimal and server installs: `sudo apt install libegl1`). Without desktop-file-utils, the AppImage no longer logs an error on every launch.
 
-## Spotless 1.0.4-rc.8 (test build)
+## Ztunes 1.0.4-rc.8 (test build)
 
 - Windows and Linux: the app says "this PC" / "this computer" and "Show in File Explorer" where it used to say "this Mac" and "Show in Finder".
 - Video podcasts on Windows and Linux: if the picture's stream stalls, the sound keeps playing (audio only, with a note).
 
-## Spotless 1.0.4-rc.7 (test build)
+## Ztunes 1.0.4-rc.7 (test build)
 
 - Windows: Settings › Check for updates no longer reports an error while the newest release has no Windows or Linux build; it says you're up to date.
-- Linux AppImage: spotless:// links open the app (the AppImage registers itself at launch).
+- Linux AppImage: ztunes:// links open the app (the AppImage registers itself at launch).
 - Clicking between steps on the volume slider no longer fails silently.
 - Every feature checked end to end on Windows and Linux by an automated suite (e2e/).
 
-## Spotless 1.0.4-rc.6 (test build)
+## Ztunes 1.0.4-rc.6 (test build)
 
-- New: Spotless for Windows (64-bit, Windows 10 and 11). Same app as on Mac. Not code-signed yet: on first launch Windows may say "Windows protected your PC"; choose More info › Run anyway.
-- New: Spotless for Linux (AppImage, .deb, .rpm).
+- New: Ztunes for Windows (64-bit, Windows 10 and 11). Same app as on Mac. Not code-signed yet: on first launch Windows may say "Windows protected your PC"; choose More info › Run anyway.
+- New: Ztunes for Linux (AppImage, .deb, .rpm).
 
 - Video podcasts on Mac: no more stalls, sharper picture, tighter lip sync.
 - Podcast and music speeds are separate; podcasts go up to 3x.
 - Drag the window by its top bar; back button in full-screen video.
-- YouTube Music sign-in signs Spotless in directly.
+- YouTube Music sign-in signs Ztunes in directly.
 - Podcast episodes from search play and open correctly.
-- Check for updates in Settings and the Spotless menu.
+- Check for updates in Settings and the Ztunes menu.
 - Link your Mac and iPhone: Settings › Devices, or "Link your iPhone" in the profile menu.
